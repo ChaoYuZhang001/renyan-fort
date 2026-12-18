@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#272521">
+<meta name="description" content="穿过市楼的券洞，走进山西汾阳仁岩堡的七门、四祠、老铺和民居。约 1937 年的战前生活场景。">
+<title>走进仁岩堡 · 约 1937 年</title>
+<link rel="icon" href="seal.svg" type="image/svg+xml">
+<link rel="stylesheet" href="walk.css">
+<link rel="preload" href="tour.js" as="script">
+</head>
+<body>
+<canvas id="model" aria-label="仁岩堡三维漫游"></canvas>
+<section id="cover" aria-label="加载中">
+<div class="loader">
+<div class="folio">山西<span></span>汾阳　·　约 1937 年</div>
+<h1>走进仁岩堡</h1>
+<progress max="100" value="0" id="progress" aria-label="漫游加载进度"></progress>
+<div class="loadmsg"><span id="stage" aria-live="polite">正在准备三维漫游</span><span id="percent">0%</span></div>
+<button id="retry" hidden onclick="location.reload()">重新载入</button>
+<a href="./">返回首页</a>
+</div>
+</section>
+<noscript>请开启 JavaScript 后浏览三维漫游。</noscript>
+<header class="hud"><div class="brand"><span class="seal">汾<br>阳</span>仁岩<span id="here">正街</span></div><nav><button id="localMap" onclick="plan18()">全堡图</button><button onclick="openPane('jump')">去哪里</button><button onclick="openPane('proof')">关于</button><button id="full" onclick="full()">全屏</button></nav></header>
+<footer class="hud"><button id="start" onclick="begin()">沿街走一圈　›</button><div class="tools"><button id="sound" onclick="toggleAudio()">开声音</button><button id="hide" onclick="clean()">隐藏界面</button><button onclick="jumpTo(0)">回正街</button></div></footer>
+<div id="hint" class="hud">W A S D 走动　·　拖动环顾　·　H 隐藏</div><div id="alert" class="hud"></div>
+<div class="hud" id="joy"><span id="stick"></span></div>
+<dialog id="jump"><button class="x" onclick="this.closest('dialog').close()">返回 ×</button><h2 id="jumpTitle">去哪里</h2>
+<p id="scope">市楼下，往东是楼东街，往西拐两道弯就到下西门。</p>
+<section id="quick22"></section><section id="road16"></section>
+<details><summary>堡门外的庙宇</summary><div id="outside"></div></details>
+<details><summary>正街上的两家铺子</summary><div id="shop-body"></div></details>
+<details><summary>正街东西两院</summary><h3>东院</h3><div id="eastRooms"></div><h3>西院</h3><div id="westRooms"></div></details>
+<details><summary>市楼券洞与藻井</summary><div id="lanes"></div></details>
+</dialog>
+<dialog id="map7"><button class="x" onclick="this.closest('dialog').close()">返回 ×</button>
+<h2>仁岩堡全图</h2><div class="mapintro">所在位置　<strong id="standing"></strong></div>
+<svg id="map18" viewBox="-534 -727 1068 1072" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="七门街巷导览图，点击地名即可前往"></svg>
+<small>上北下南。蓝色箭头标出你的位置和朝向，点地名即可前往。此图按漫游场景绘制。</small>
+</dialog>
+<dialog id="proof"><button class="x" onclick="this.closest('dialog').close()">返回 ×</button><h2>走进仁岩堡</h2>
+<p>山西汾阳，约 1937 年。沿着正街走到市楼，四面券洞通向街市。逢农历四、九，楼东楼西都有人赶集。</p>
+<p>街巷与地标参考张树仁《1940年前仁岩村街道示意图》、《仁岩村志》摘录、《仁岩村考察记述》和乡人回忆。三维漫游是历史复原示意。宅院布局、梯道、陈设、造像细节与日常活动含艺术复原，不能用作测绘资料。</p>
+<h3>怎样走</h3>
+<p>拖动环顾，用方向键、W A S D 或屏幕摇杆移动。点“去哪里”进入院落或选择一段自动导览。按 B 找附近的门，走近后按 G 开关门。按 E 登楼，M 看地图，T 换时辰，V 暂停或恢复风和水，H 隐藏或显示界面。</p>
+<h3>三维作品与署名</h3><p>下列造像作品用作场景素材，经过网格简化、比例调整、材质与设色改作。原作者与收藏机构未参与本项目。</p><ul><li><a href="https://sketchfab.com/3d-models/none-4b0410c196c6475ba85d527966ea00b6" rel="noopener noreferrer" target="_blank">Guanyin</a> · Diana Liu · <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer" target="_blank">CC BY 4.0</a></li><li><a href="https://sketchfab.com/3d-models/none-f8ae0971ad4d4e91a724fc06bd701b08" rel="noopener noreferrer" target="_blank">GuanYu</a> · Diana Liu · <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer" target="_blank">CC BY 4.0</a></li><li><a href="https://sketchfab.com/models/7d0cbc0e0d034e63a02274ab8af70eee" rel="noopener noreferrer" target="_blank">Gilt bronze statuette of Sakyamuni Buddha</a> · Di Luo 罗迪 · <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer" target="_blank">CC BY 4.0</a></li></ul>
+<p>三维渲染使用 Three.js r160，遵循 MIT 许可。<a href="https://github.com/ChaoYuZhang001/renyan-fort/blob/main/NOTICE.md" target="_blank" rel="noopener">查看完整署名</a></p>
+<a href="./">返回首页</a>
+</dialog>
+<div id="error" hidden>无法启动三维场景。</div>
+<div id="more" class="hud"><button id="visit" title="进入东院炕房">进民居</button><button id="lighting" hidden>熄灯</button><button id="ceiling14" hidden>看藻井</button><button id="zoomPaint" hidden>看井心</button><button id="upstairs">上市楼</button><button id="sunTime">午后　◷</button></div>
+<script src="start.js"></script>
+</body>
+</html>
