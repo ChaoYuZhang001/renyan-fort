@@ -23,3 +23,7 @@ dialog{font:15px/1.7 'Microsoft YaHei',sans-serif}dialog small{display:block;lin
 @media(max-height:560px){#hint{display:none}#more{top:56px}#joy{bottom:71px;left:15px}footer{bottom:10px}header{top:9px}}
 body.clean #more,body.clean #compare18,body.clean #lens33{display:none!important}
 #quick22 h3:first-of-type{margin-top:15px}#entry34{display:flex;flex-wrap:wrap;gap:2px}
+
+#poplars35 small{display:block;font-size:13px;line-height:1.72;margin:6px 3px 8px}
+@media(max-width:760px){#here[data-grove]{display:block;letter-spacing:0;max-width:none;flex:none;font-size:12px;padding-left:6px}}
+@media(max-width:355px){#here[data-grove]{position:absolute;left:0;top:36px;padding:4px 8px;border:0;border-radius:10px;background:#251e15af}}

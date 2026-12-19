@@ -56,4 +56,23 @@ for(const url of Object.keys(scene.textures))assert.ok(web.includes(url),url)
 for(const file of files.filter(f=>f.endsWith('.webp')))assert.ok(web.includes(file)||text('index.js').includes("'"+file.slice(0,-5)+"'"),file)
 assert.ok(!web.includes('file:///'))
 assert.equal((text('index.html').match(/class="label gate"/g)||[]).length,7)
+const grove=new Script(text('poplar.js')+'\ncreatePoplarGrove()').runInNewContext()
+const field=grove.polygon
+const twiceArea=field.reduce((sum,[x,z],i)=>{
+  const [X,Z]=field[(i+1)%field.length]
+  return sum+x*Z-z*X
+},0)
+assert.ok(Math.abs(Math.abs(twiceArea)/2-10000*2/3)<.001)
+assert.ok(field.every(([x])=>x < -390))
+assert.ok(grove.trees.length>0)
+assert.ok(grove.stops.every(([id])=>id.startsWith('poplar')))
+assert(links.has('poplars') && links.has('walk-poplars'))
+for(const {x,z,girth} of grove.trees){
+  for(let i=1;i<grove.route.length;i++){
+    const [a,b]=grove.route[i-1], [X,Z]=grove.route[i]
+    const dx=X-a, dz=Z-b
+    const t=Math.min(1,Math.max(0,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz)))
+    assert(Math.hypot(x-a-t*dx,z-b-t*dz)>.327*girth+.45,'Tree blocks west gate walk')
+  }
+}
 console.log('Verified',parts,'meshes,',listed.length,'assets,',links.size,'linked tour destinations,',total,'asset bytes.')

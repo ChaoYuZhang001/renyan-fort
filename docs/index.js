@@ -3,6 +3,7 @@ const scenes=[
   ['eaves','市楼的琉璃瓦','市楼飞檐和十字脊歇山顶','roof'],
   ['curtain','布铺后院','晒在院子里的花布','dye'],
   ['school','子夏庙里的初小','木隔断前的黑板和学生的小木桌','school'],
+  ['grove','十亩杨树林 · 位置示意','阳光透过杨树枝叶，照在林间小路上','poplars'],
   ['village','暮色里的街巷','登高俯瞰暮色下的院落和正街','view']
 ]
 const $=id=>document.getElementById(id)

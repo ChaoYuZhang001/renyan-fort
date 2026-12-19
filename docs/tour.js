@@ -1,4 +1,8 @@
 const skins = {
+  poplarBark: "assets/poplar-b14e2c1fac98.webp",
+  poplarBarkN: "assets/poplar-ddf43059f484.webp",
+  poplarLeaf: "assets/poplar-edcafa2b0a49.webp",
+  poplarMeadow: "assets/poplar-f3539f5f7ead.webp",
   bluecloth: "assets/surface-d1e6644fb742.webp",
   redcloth: "assets/surface-76e4ef90f7b1.webp",
   striped: "assets/surface-f813aae26578.webp",
@@ -2261,6 +2265,8 @@ function reflect32(y) {
   return !0;
 }
 
+const poplar35 = createPoplarGrove();
+
 const wind33 = {
   t: {
     value: 0
@@ -3787,6 +3793,7 @@ function allow18(x, z, h) {
   if (!inside22(x, z) || d <= (e.g.some(g => Math.abs(u - g.t) < 5.92) ? 5.32 : foot28 + .32)) {
     if (e === w18 && v >= 8.72 && v < 15.1 && u - gates18[5].t > 21.75 && u - gates18[5].t < 61.5) return !0;
     if (e === w18 && v >= 14 && v < 53 && u - gates18[5].t >= 14 && u - gates18[5].t < 61.5) return !0;
+    if (poplar35.allowed(x, z, v)) return true;
     if (12 === e.i && v > 16.26 && v < 104 && x > -51.85 && x < 12.12) return !0;
     if (v >= 14 && v < 99 && e.g.some(g => "上西门" !== g.title && Math.abs(u - g.t) < ("正南门" === g.title ? 39 : 32))) return !0;
     if (v > 17.5 || !e.g.some(g => Math.abs(g.t - u) < (v < 5 ? 1.22 : 1.98))) return !1;
@@ -7644,6 +7651,8 @@ function travel24() {
   go(lic29, "井边", wellSpot32);
   go(land32, "王家巷院内水缸", entry("wang-jar", "王家巷 · 院内水缸", -119.27, -408.81, 0, -.67));
   go(land32, "张祠三间正殿", entry("zhang-bays", "张氏宗祠 · 正殿三间", 125, -440, 0, .12));
+  poplar35.register({entry, el, go, tour, fgroup, parent: sec, begin: tour16});
+  more24.set("#walk-poplars", more24.get("#poplars"));
   $("near23").after(sec);
 }
 
@@ -8515,6 +8524,7 @@ function populate() {
       oldCompile(shader);
       shader.fragmentShader = shader.fragmentShader.replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n    roughnessFactor=mix(.97,.54,clamp(water*(cut+.31),0.,1.));").replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n    vec2 gravelNormal23=texture2D(gritN23,rockUV23).rg*2.-1.;\n    float grade=clamp((abs(deltaX)-.805)*12.,-1.,1.)*(1.-smoothstep(.041,.219,track));\n    float dud=0.25/1024.;\n    vec2 normals24=vec2(texture2D(routes24,gridPt24+vec2(dud,0.)).r-texture2D(routes24,gridPt24-vec2(dud,0.)).r,texture2D(routes24,gridPt24+vec2(0.,dud)).r-texture2D(routes24,gridPt24-vec2(0.,dud)).r);\n    normal=normalize(normal+mat3(viewMatrix)*vec3(-normals24.x*grade*2.7*road+gravelNormal23.x*edge23*.741,0.,-normals24.y*grade*2.7*road-gravelNormal23.y*edge23*.741));\n    ");
     };
+    poplar35.shade(path, T);
     let o = new T.Mesh(g, path);
     o.rotation.x = -Math.PI / 2;
     o.receiveShadow = !0;
@@ -10907,8 +10917,10 @@ function populate() {
       }
       seed = hold;
     }();
+    poplar35.footprint(solid);
     partition23();
     init33();
+    poplar35.build(T, wscene, tx, wind33, swayMat33);
   }
 }
 
@@ -12362,6 +12374,7 @@ function advance(dx, dz, amt) {
 }
 
 function spot() {
+  $("here").toggleAttribute("data-grove", !!poplar35.nameAt(px,pz) && ph < .08);
   cross14 && showDoor34();
   state25();
   cross14 && function() {
@@ -12528,6 +12541,8 @@ function spot() {
   }();
   label = homeLabel(px, pz) || label;
   if (cross14 && ph < .08) {
+    const groveName = poplar35.nameAt(px, pz);
+    if (groveName) label = innerWidth < 730 ? "杨林·示意" : groveName;
     Math.abs(px - 125) < 13.2 && pz < -436.2 && pz > -448 && (label = "张氏宗祠 · 正殿三间");
     Math.hypot(px - 302.458, pz + 112.816) < 1.87 && (label = "李祠 · 水井");
     Math.hypot(px - 311.5, pz + 108.79) < 1.19 && (label = "李祠 · 菜畦");
@@ -12791,7 +12806,7 @@ function guide(dt) {
     const dif = Math.atan2(Math.sin(ang - yaw), Math.cos(ang - yaw));
     yaw += dif * (1 - Math.exp(2.63 * -dt));
     const along21 = trails21.includes(route), dist21 = along21 ? Math.hypot(route.at(-2)[0] - px, route.at(-2)[1] - pz) : 0;
-    const pitch = reach ? t : route.toRoom34 ? -.106 : along21 ? dist21 > 6 && dist21 < 58 ? Math.min(.175, 4 / dist21) : route === east21 && px > 147 && px < 177 ? Math.min(.143, 1.87 / (180 - px)) : .034 : .042;
+    const pitch = reach ? t : route.poplar ? .132 : route.toRoom34 ? -.106 : along21 ? dist21 > 6 && dist21 < 58 ? Math.min(.175, 4 / dist21) : route === east21 && px > 147 && px < 177 ? Math.min(.143, 1.87 / (180 - px)) : .034 : .042;
     tilt += (pitch - tilt) * (1 - Math.exp(2.58 * -dt));
     dirty = !0;
     if (reach) {
@@ -13091,6 +13106,7 @@ function paint() {
       return;
     }
   }();
+  poplar35.view(px, pz, ph, wind33.zoom);
   camera.position.set(px, 1.61 + ph + bob + function(x, z) {
     if (!cross14 || onTower || inPhoto || ph > .018) return 0;
     const smooth = t => (t = clamp(t, 0, 1)) * t * (3 - 2 * t);
@@ -13354,6 +13370,8 @@ climb.onclick = () => walk22("steps");
 
 $("more").prepend(climb);
 
+jump22(quick22, "杨树林 · 位置示意", () => { jumpTo(more24.get("#poplars")); spot(); });
+
 h22(quick22, "南墙石阶");
 
 for (const [text, mode] of [ [ "登上城墙", "steps" ], [ "环行七门", "loop" ], [ "走下城墙", "down" ] ]) jump22(quick22, text + "　›", () => walk22(mode)).className = "dark22";
@@ -13395,7 +13413,7 @@ coarse && ($("hint").textContent = "摇杆走动　·　拖动环顾");
 function plan18() {
   const outline = corners22.map(p => p.join(",")).join(" ");
   const rows = streets24.map(({p: p}, i) => '<polyline class="' + (i < 8 ? "mainStreet" : "smallStreet") + '" points="' + p.map(q => q.join(",")).join(" ") + '"/>');
-  const tags = [ ...gates18.map(({title: title, x: x, z: z}, i) => [ title, 58 + i, x, z, x < -300 ? -82 : x > 300 ? 80 : 0, z > 214 ? 58 : 0, !0 ]), [ "市楼", 113, 0, 0, 55, 36 ], [ "兴国寺", 78, -71, -73, -43, -43 ], [ "李家祠堂", 77, 307, -70, -82, 0 ], [ "张家祠堂", 96, 125, -450, 88, 27 ], [ "曹家祠堂", 98, -236, 166, 60, -21 ], [ "常家祠堂", 97, -262, -87, -17, 57 ], [ "魁星楼", 48, KX, KZ, 76, 33 ], [ "子夏庙", 86, 50, -515, 34, -66 ], [ "王家巷", more24.get("#lane-wang"), -147, -402, -15, 37 ], [ "西巷", more24.get("#lane-west"), -105, -275, -8, 38 ] ].map(([name, id, x, z, dx, dz, gate]) => {
+  const tags = [ ["杨林·示意", more24.get("#poplars"), ...poplar35.centre, 0, -89], ...gates18.map(({title: title, x: x, z: z}, i) => [ title, 58 + i, x, z, x < -300 ? -82 : x > 300 ? 80 : 0, z > 214 ? 58 : 0, !0 ]), [ "市楼", 113, 0, 0, 55, 36 ], [ "兴国寺", 78, -71, -73, -43, -43 ], [ "李家祠堂", 77, 307, -70, -82, 0 ], [ "张家祠堂", 96, 125, -450, 88, 27 ], [ "曹家祠堂", 98, -236, 166, 60, -21 ], [ "常家祠堂", 97, -262, -87, -17, 57 ], [ "魁星楼", 48, KX, KZ, 76, 33 ], [ "子夏庙", 86, 50, -515, 34, -66 ], [ "王家巷", more24.get("#lane-wang"), -147, -402, -15, 37 ], [ "西巷", more24.get("#lane-west"), -105, -275, -8, 38 ] ].map(([name, id, x, z, dx, dz, gate]) => {
     const w = 28 * name.length + 20;
     return '<g tabindex="0" role="button" aria-label="到' + name + '" class="label' + (gate ? " gate" : "") + '" data-stop="' + id + '" transform="translate(' + x + " " + z + ')"><line x2="' + dx + '" y2="' + dz + '"/><circle r="9"/><rect x="' + (dx - w / 2) + '" y="' + (dz - 22) + '" rx="6" width="' + w + '" height="44"/><text x="' + dx + '" y="' + (dz + 10) + '">' + name + "</text></g>";
   });
@@ -13403,7 +13421,8 @@ function plan18() {
   const barbican = '<path d="M' + westGate.x + " " + (westGate.z - 12) + 'h-19 v24 h5 m9 0 h5" stroke="#776a52" stroke-width="6" fill="none"/><path d="M' + westGate.x + " " + westGate.z + 'h-10 v36 l-6 -8 m6 8 l6 -8" fill="none" stroke="#a46037" stroke-width="4"/>';
   const pin = '<g class="arrow" transform="translate(' + px + " " + pz + ") rotate(" + 180 * yaw / Math.PI + ')"><circle r="19" fill="#fbf5e3"/><path d="M0 -25 L15 16 L0 9 L-15 16Z" fill="#0d678a" stroke="white" stroke-width="2"/></g>';
   const map = $("map18");
-  map.innerHTML = '<polygon points="' + outline + '" class="boundary"/>' + rows.join("") + barbican + tags.join("") + pin;
+  const forest = '<g data-stop="' + more24.get("#poplars") + '" style="cursor:pointer"><polygon points="' + poplar35.polygon.map(p => p.join(",")).join(" ") + '" fill="#61794b" fill-opacity=".22" stroke="#49633a" stroke-dasharray="6 5" stroke-width="3"/></g>';
+  map.innerHTML = forest + '<polygon points="' + outline + '" class="boundary"/>' + rows.join("") + barbican + tags.join("") + pin;
   for (const g of map.querySelectorAll("g[data-stop]")) {
     const go = () => {
       $("map7").close();
@@ -13475,6 +13494,7 @@ function gotoPublic() {
   "#journey" === h && openPane("jump");
   "#doors" !== h && "#door-map" !== h || openFinder34(!0);
   "#walk" === h && begin();
+  if (h === "#walk-poplars") tour16(poplar35.route);
   "#barbican" === h && window.guanWalk26();
   "#climb-city" === h && travel34(loft34.buildings[0], null, !0);
   "#walk-louxi" === h && tour16(trails21[0]);

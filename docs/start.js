@@ -79,7 +79,7 @@
     const workers=Array.from({length:6},async()=>{
       while(jobs.length&&!data.failed)await jobs.shift()()
     })
-    await Promise.all([...workers,script('three.min.js')])
+    await Promise.all([...workers,script('three.min.js'),script('poplar.js')])
     info.textContent='点亮市楼，准备入堡'
     status.textContent='98%'
     meter.value=98

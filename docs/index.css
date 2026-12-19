@@ -35,3 +35,11 @@ polyline{fill:none;stroke-linejoin:round;stroke-linecap:round}.mainStreet{stroke
 @media(max-width:670px){.top{height:67px}.brand b{font-size:21px;margin:0 0 0 7px}.brand img{width:29px;height:29px}.brand span,nav a,.section-title span{display:none}nav{gap:20px;font-size:14px}nav button{gap:5px}.hero{padding:18px 0 28px;gap:23px}.intro{display:block}.eyebrow{font-size:12px}h1{font-size:clamp(36px,9.5vw,48px)}.intro>p{font-size:15px;line-height:1.83}.actions{justify-content:flex-start;gap:26px;margin:21px 0 12px}.primary{gap:18px;padding:13px 22px}.guide{font-size:15px}figure{aspect-ratio:1.3}figcaption{padding:14px;gap:13px}#caption{font-size:13px}.paging button{width:34px;height:34px}.paging{gap:7px}.film{font-size:13px;gap:6px}.film i{width:17px}#walks{padding:22px 0 36px}.section-title{margin:0 0 16px}.section-title button{font-size:13px}.places{gap:25px 14px}.places p{font-size:13px;line-height:1.72}.places img{aspect-ratio:1.32}.places h3{font-size:18px;margin:10px 0 5px}h3 .ic{width:16px;height:16px}#plan{padding:15px 13px}#plan p{font-size:13px;line-height:1.65}}
 @media(max-width:365px){nav{font-size:13px;gap:13px}.actions{gap:16px}.primary{padding:11px 15px;gap:12px}.guide{font-size:14px}footer div:last-child{gap:15px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+.outskirts{display:grid;grid-template-columns:1.03fr 1fr;align-items:center;gap:clamp(26px,5vw,75px);margin-top:40px;padding-top:34px;border-top:1px solid #d6cdbd}
+.woodland img{display:block;width:100%;aspect-ratio:2.1;object-fit:cover}
+.outskirts h3{font-size:clamp(23px,2.3vw,32px);margin:0}
+.outskirts p{font-size:16px;color:#58594c;max-width:26em;line-height:1.95;margin:10px 0 20px}
+.outside-links{display:flex;gap:12px 28px;flex-wrap:wrap}
+.outside-links a{font-size:15px;display:inline-flex;align-items:center;gap:7px;color:#244e43;padding:5px 0;border-bottom:1px solid #95a598}
+@media(max-width:700px){.outskirts{grid-template-columns:1fr;gap:17px;margin-top:28px;padding-top:26px}.outskirts p{font-size:14px;margin:6px 0 10px}.outside-links{gap:10px 22px}.outside-links a{font-size:14px}}
