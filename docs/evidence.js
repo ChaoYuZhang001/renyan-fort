@@ -131,7 +131,7 @@
   }
   function identify(label) {
     const group = label.closest('a') || label
-    const hash = group.getAttribute('href')?.split('#')[1]
+    const hash = label.dataset.stair || group.getAttribute('href')?.split('#')[1]
     if (hash) return byId.get(hash === 'wall' ? 'steps' : hash)
     // Use visible map labels for the tour so that stop indices are free to change.
     const text = label.querySelector('text')?.textContent
@@ -174,7 +174,7 @@
       const forest = map.querySelector('g[data-stop] > polygon')?.parentNode
       if (forest) mark(forest,byId.get('poplars'))
     }
-    for (const item of records) if (item.extra && !seen.has(item.id) && !map.querySelector('.ev-extra[data-evidence="'+item.id+'"]')) extraMarker(item)
+    for (const item of records) if (item.extra?.label && !seen.has(item.id) && !map.querySelector('.ev-extra[data-evidence="'+item.id+'"]')) extraMarker(item)
     highlight()
   }
   function layer(on) {

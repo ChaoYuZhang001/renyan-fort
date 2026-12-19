@@ -114,47 +114,70 @@ window.fortPlan = (() => {
   // The same landing cuts the inner parapet, terminates the treads and connects
   // the walking route to the wall. Use a continuous ramp between risers to keep
   // the camera smooth. Height error is always less than a single riser.
-  function southStairs() {
-    const E = edges[12], wallZ = E.q(0)[1];
-    const x = 116, z = wallZ - 6.77, length = 16, top = x + length;
+  function makeStairs(id, title, E, start) {
+    // u runs along the wall. Negative v points into the fort.
+    const z = -6.77, length = 16, top = start + length;
+    const toWorld = E.q, local = E.uv;
     const count = 39, width = 2.91, run = length / count;
     const rise = wall.height / count, railOffset = 1.331, railWidth = .239;
     const insideRail = railOffset - railWidth / 2 - playerRadius;
     const landing = {
-      x: top + 1.63, minZ: z - 1.5, maxZ: wallZ - 1,
-      width: 3.32, railOffset: 1.521, railWidth: .22, railEnd: wallZ - .83
+      x: top + 1.63, minZ: z - 1.5, maxZ: -1,
+      width: 3.32, railOffset: 1.521, railWidth: .22, railEnd: -.83
     };
     const L = landing, border = L.railOffset - L.railWidth / 2 - playerRadius;
-    const opening = [ L.x - L.width / 2 - .06, L.x + L.width / 2 + .05 ];
-    const gap = opening.map(X => E.uv(X, wallZ)[0]);
-    const route = [ [ x - 6, z ], [ x, z ], [ L.x, z ], [ L.x, wallZ ] ];
+    const gap = [ L.x - L.width / 2 - .06, L.x + L.width / 2 + .05 ];
+    const route = [ toWorld(start-6,z), toWorld(start,z), toWorld(L.x,z), toWorld(L.x,0) ];
     const treads = Array.from({length: count}, (_, i) => ({
-      x: x + run * (i + .5), h: (i + 1) * rise, last: i === count - 1
+      x: start + run * (i + .5), h: (i + 1) * rise, last: i === count - 1
     }));
-    const onFlight = (X, Z) => X >= x && X < L.x && Math.abs(Z - z) < insideRail;
+    const onFlight = (X, Z) => X >= start && X < L.x && Math.abs(Z - z) < insideRail;
     function elevation(X, Z, old) {
-      if (onFlight(X, Z)) return Math.min(wall.height, (X - x) * rise / run);
+      const [u,v] = local(X,Z);
+      if (onFlight(u, v)) return Math.min(wall.height, (u - start) * rise / run);
       return old > wall.height - .28 ? wall.height : 0;
     }
     // Null delegates points beyond the stairs to the normal wall rule.
-    function allows(X, Z, h) {
-      if (onFlight(X, Z)) return Math.abs(h - elevation(X, Z, h)) < .04;
+    function allows(worldX, worldZ, h) {
+      const [X,Z] = local(worldX,worldZ);
+      if (onFlight(X, Z)) return Math.abs(h - elevation(worldX, worldZ, h)) < .04;
       if (h > wall.height - .28) {
-        if (Math.abs(X - L.x) < border && Z > L.minZ + .6 && Z <= wallZ + .22) return true;
+        if (Math.abs(X - L.x) < border && Z > L.minZ + .6 && Z <= .22) return true;
         if (Math.abs(X - L.x) < L.width / 2 + .43 && Z > L.railEnd - .61 && Z < L.railEnd + .66) return false;
-      } else if (X > x && X < top + playerRadius && Math.abs(Z - z) < width / 2 + playerRadius ||
-                 Math.abs(X - L.x) < L.width / 2 + playerRadius && Z > L.minZ - playerRadius && Z < wallZ) return false;
+      } else if (X > start && X < top + playerRadius && Math.abs(Z - z) < width / 2 + playerRadius ||
+                 Math.abs(X - L.x) < L.width / 2 + playerRadius && Z > L.minZ - playerRadius && Z < 0) return false;
       return null;
     }
-    function descend(X, Z) {
+    function descend(worldX, worldZ) {
+      const [X,Z] = local(worldX,worldZ);
       if (X < top + .08 && Z < z + 1.77) return route.slice(0, 2).reverse();
-      const lead = Math.abs(X - L.x) > 1.02 && Z >= L.railEnd + .32 ? [ [ X, wallZ ], route[3] ] : [];
+      const lead = Math.abs(X - L.x) > 1.02 && Z >= L.railEnd + .32 ? [ toWorld(X,0), route[3] ] : [];
       return [ ...lead, ...route.slice(0, 3).reverse() ];
     }
-    return { edge: E, x, z, top, wallZ, count, run, rise, width, railOffset, railWidth,
-      treads, landing, gap, route, allows, descend, elevation };
+    const yaw = Math.atan2(E.c, E.s);
+    return { id, title, edge:E, start, z, top, count, run, rise, width, railOffset, railWidth,
+      yaw, treads, landing, gap, route, allows, descend, elevation };
   }
-  const stairs = southStairs();
+  // Proposed access points for the tour. Historical locations and construction are unknown.
+  const stairways = [3, 0, 1, 2, 4, 5, 6].map(index => {
+    const g = gates[index];
+    // The middle east gate lies close to the end of its wall segment.
+    const u = g.t + (g.E.l - g.t < 40 ? -37 : 18);
+    return makeStairs(index === 3 ? "wall" : "wall-g" + (index + 1),
+      index === 3 ? "南墙石阶" : g.title + "石阶", g.E, u);
+  });
+  stairways.push(makeStairs("wall-north", "北墙石阶", edges[5], edges[5].l - 42));
+  const stairs = stairways[0];
+  function nearestStair(x, z) {
+    let best, min = Infinity;
+    for (const s of stairways) {
+      const [u,v] = s.edge.uv(x,z);
+      const along = Math.max(s.start-u, u-s.landing.x, 0);
+      const d = Math.min(along**2 + (v-s.z)**2, (u-s.landing.x)**2 + Math.max(s.z-v,v,0)**2);
+      if (d < min) { min=d; best=s; }
+    }
+    return best;
+  }
 
   // Mirrored family courtyards. The post bases and open leaves remain solid.
   const yard = {
@@ -321,5 +344,5 @@ window.fortPlan = (() => {
   } ];
 
   return { wall, playerRadius, axis, arms, tower, corners, bowed, edges, gates, perimeter,
-    closest, inside, stairs, yard, streets };
+    closest, inside, stairs, stairways, nearestStair, yard, streets };
 })();

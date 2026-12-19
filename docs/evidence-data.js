@@ -33,10 +33,18 @@ window.fortEvidence = (() => {
     claim('illustration','漫游在内外两面铺青砖，内侧做法尚待核实。','walls')],
     '图标在北墙，说明适用于整圈堡墙。','未见内侧包砖厚度或分段范围的实测资料。',
     '沿场景堡墙轮廓连续包砖，未按不同时期分段。','砖层范围、厚度、修筑年代与墙体剖面。',{label:'堡墙',dx:0,dz:53,route:'wall',visit:'去南墙'})
-  add('steps','南墙石阶',116,223.23,[
-    claim('illustration','南墙登城点供游览使用，旧时梯道位置未定。','walls')],
-    '图标取场景石阶下端，正南门以东。','漫游通行线水平长 16 米，高差 7 米。',
-    '场景沿 X 方向从 116 升至 132，供游客登墙。','旧梯道数量、方位、坡度及材料。',{label:'石阶',dx:0,dz:64,route:'wall'})
+  const plan = window.fortPlan
+  for (const {id,title,route,count,width} of plan.stairways) {
+    const [x,z] = route[0]
+    const north = id === 'wall-north'
+    const where = north ? '北墙内侧' : (id === 'wall' ? '正南门' : title.replace('石阶',''))+'附近'
+    const size = count && width ? '，共 '+count+' 级，宽约 '+Number(width.toFixed(2))+' 米' : ''
+    add(id === 'wall' ? 'steps' : id,title,+x.toFixed(3),+z.toFixed(3),[
+      claim('illustration',title+'是八处示意登墙点之一。旧时梯道数量、位置和做法均待考。','walls')],
+      '图标取'+where+'的登墙路线起点。','场景高差 '+plan.wall.height+' 米'+size+'。尺寸按漫游通行需要设定。',
+      north ? '北墙没有堡门，沿墙内侧安排一条登城路线。' : '按场景街道与门洞之间的通行空间安排登城路线。',
+      '此处旧时是否设梯道，以及方位、坡度和用材。',{route:id})
+  }
   for (const [id,name,x,z,w,d,where] of [
     ['li','李氏祠堂',307,-66,10,30,'楼东街北侧'],
     ['clan-zhang','张氏宗祠',125,-452.36,5,12,'子夏庙东南侧']

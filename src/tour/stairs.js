@@ -266,6 +266,8 @@ function focusLabel() {
     $("zoomPaint").textContent = zoomed14 ? "看全貌" : "看井心";
   }
   const action = mode22(), k = "市楼" === action ? onTower ? "下楼" : "上市楼" : action;
+  const stairAction = ["登城墙","继续登墙","下城墙","墙上选路"].includes(k);
+  climb.hidden = stairAction || walkingAuto;
   if (k !== lastLabel) {
     $("upstairs").textContent = k;
     lastLabel = k;

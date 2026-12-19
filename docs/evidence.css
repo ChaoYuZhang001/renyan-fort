@@ -42,6 +42,8 @@ dialog .evidence-tools :is(button:hover,button[aria-pressed=true],a) { backgroun
   display: inline-block; color: white; background: var(--ev-tone);
   padding: .16em .5em; font-size: 12px; line-height: 1.55; margin-right: .5em; border-radius: 4px;
 }
+svg:not(.ev-layer) .stair :is(rect,circle) { fill: #8a5a12 }
+svg:not(.ev-layer) .stair line { stroke: #8a5a12; stroke-width: 4 }
 .ev-layer [data-level] :is(rect,circle) { fill: var(--ev-tone) }
 .ev-layer :is(.ev-current,[data-level]:focus-visible) rect { stroke: #151f1e; stroke-width: 6; stroke-dasharray: 10 4 }
 .ev-layer [data-level="illustration"] line { stroke-dasharray: 6 4 }

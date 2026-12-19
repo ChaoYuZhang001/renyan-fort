@@ -46,7 +46,7 @@ const kPath22 = [ ...access22, ...around22.slice(-6).reverse(), [ KX - 3.78, KZ 
 
 const toRamp22 = [ [ 349, -10 ], [ 349, 40 ], [ 344, 60 ], [ 340, 84 ], [ 336, 99 ], [ 332.9, 114 ], [ 331.8, 117 ], ...Array.from({
   length: 13
-}, (_, i) => [ 166 + 180 * Math.cos((i + 6) * Math.PI / 36), 40 + 180 * Math.sin((i + 6) * Math.PI / 36) ]), [ access22[0][0], southStairs.z - 3.23 ] ];
+}, (_, i) => [ 166 + 180 * Math.cos((i + 6) * Math.PI / 36), 40 + 180 * Math.sin((i + 6) * Math.PI / 36) ]), [ access22[0][0], access22[0][1] - 3.23 ] ];
 
 let action22 = null;
 
@@ -70,13 +70,27 @@ function follow22(points, style, done) {
   $("hint").style.opacity = 0;
 }
 
-function walk22(what) {
-  jumpTo("down" === what ? stops.findIndex(s => "南墙墙顶" === s[0]) : 65);
-  "loop" === what ? follow22(loop22, "loop") : "down" === what ? follow22(access22.slice().reverse(), "steps") : follow22(access22, "steps", () => {
-    yaw = -Math.PI / 2;
-    tilt = -.065;
-    dirty = !0;
-  });
+function stairStop(stair) {
+  return more24.get("#" + stair.id);
+}
+
+function arriveOnWall(stair) {
+  yaw = stair.yaw - Math.PI;
+  tilt = -.065;
+  dirty = true;
+}
+
+function walk22(what, stair = nearestStair(px,pz)) {
+  if (what === "loop") {
+    jumpTo(65);
+    return follow22(loop22, "loop");
+  }
+  if (what === "down") {
+    jumpTo(stair.wallStop);
+    return follow22(stair.route.slice().reverse(), "steps");
+  }
+  jumpTo(stairStop(stair));
+  follow22(stair.route, "steps", () => arriveOnWall(stair));
 }
 
 function mode22() {
@@ -89,7 +103,15 @@ function mode22() {
   if (walkingAuto) return "停下自由走";
   if ([ 73, 75, 76, 114, 115 ].includes(lastSpotIndex) && ph > 0) return "回地面";
   const r = Math.hypot(px - KX, pz - KZ);
-  return ph > 9 && r < 5.12 ? "下旋梯" : ph > 6.7 && r < 4.95 ? "上旋梯" : ph > 0 && ph < 7 && Math.abs(pz - southStairs.z) < 1.23 ? Math.sin(yaw) > 0 ? "继续登墙" : "下城墙" : ph > 6.7 && Math.hypot(px - southStairs.landing.x, pz - southStairs.wallZ) < 8 ? "下城墙" : ph > 6.7 ? "墙上选路" : px >= southStairs.x - 14 && px <= southStairs.x + .1 && Math.abs(pz - southStairs.z) < 2 ? "登城墙" : r < 33 || gates18.some(g => Math.hypot(px - g.x, pz - g.z) < 24) ? "去登墙处" : "市楼";
+  if (ph > 9 && r < 5.12) return "下旋梯";
+  if (ph > 6.7 && r < 4.95) return "上旋梯";
+  const stair = nearestStair(px,pz);
+  const [u,v] = stair.edge.uv(px,pz);
+  if (ph > 0 && ph < wallPlan.height && Math.abs(v-stair.z) < 1.23)
+    return Math.cos(yaw-stair.yaw) > 0 ? "继续登墙" : "下城墙";
+  if (ph > 6.7) return Math.hypot(u-stair.landing.x, v) < 8 ? "下城墙" : "墙上选路";
+  if (u >= stair.start - 14 && u <= stair.start + .1 && Math.abs(v-stair.z) < 2) return "登城墙";
+  return r < 33 || gates18.some(g => Math.hypot(px-g.x,pz-g.z) < 24) ? "去登墙处" : "市楼";
 }
 
 function descend22() {
@@ -122,7 +144,7 @@ function context22() {
   }();
   if ("停下自由走" === k) return stopAuto();
   if ("回地面" === k) return jumpTo(lastSpotIndex >= 76 ? 1 : 62);
-  if ("去登墙处" === k) return jumpTo(65);
+  if ("去登墙处" === k) return jumpTo(stairStop(nearestStair(px,pz)));
   if ("墙上选路" === k) return openPane("nav22");
   if ("下旋梯" === k || "上旋梯" === k) {
     const down = "下旋梯" === k, start = down ? descend22 : spiralStart18;
@@ -173,18 +195,21 @@ function context22() {
     }(down);
     return path ? follow22(path, "gallery", start) : openPane("nav22");
   }
-  return "下城墙" === k ? follow22(southStairs.descend(px, pz), "steps") : "登城墙" === k || "继续登墙" === k ? follow22(ph > 0 ? access22.slice(2) : [ [ Math.min(px, southStairs.x - .18), southStairs.z ], ...access22.slice(1) ], "steps", () => {
-    yaw = -Math.PI / 2;
-    tilt = -.065;
-    dirty = !0;
-  }) : void 0;
+  const stair = nearestStair(px,pz);
+  if ("下城墙" === k) return follow22(stair.descend(px,pz),"steps");
+  if ("登城墙" === k || "继续登墙" === k) {
+    const [u] = stair.edge.uv(px,pz);
+    const approach = stair.edge.q(Math.min(u,stair.start-.18),stair.z);
+    const path = ph > 0 ? stair.route.slice(2) : [approach,...stair.route.slice(1)];
+    follow22(path, "steps", () => arriveOnWall(stair));
+  }
 }
 
 let descending22 = !1;
 
 const tower17 = [ [ 0, 17, 0, .46, 1.2 ], [ 0, 6, 0, .23, .12 ], [ 0, 0, 0, .1, .4 ], [ 0, 0, -1.57, .04, 1.24 ], [ 0, 0, 0, 1.56, 2.03 ], [ 0, 0, 1.57, .06, 1.61 ], [ 7, 0, 1.3, .054, .17 ], [ 17, -2.7, 1.24, .06, .15 ], [ 35, -8.8, 1.54, .025, .2 ], [ 90, -10, 1.53, .019, .06 ], [ 307, -10, 0, .235, 1.87 ], [ KX, KZ - 1.94, 0, -.115, 1.65 ] ];
 
-const anchors17 = [ [ "魁星楼", KX - 9, KZ - 15.588, Math.PI - .524, .336 ], [ "东南墙头", ...bowed22(11), -2.1, .232, 7 ], [ "楼西街", -14, -1.78, 1.699, .367 ], [ "市楼十字口", 0, 0, Math.PI / 2, .092 ], [ "上西门街", ...across16(arms16[0], 15), 1.66, .044 ], [ "上东门街", ...across16(arms16[1], 15), -1.482, .034 ], [ "下西门街", -230, -132, -Math.PI / 2, .044 ], [ "下东门街", 145, -10, Math.PI / 2, .055 ], [ "明柱与木梯", KX, KZ - 2.53, 3.14, .094, 7 ], [ "竖笔", ...penEdge22.q(28.93), Math.atan2(-penEdge22.c, -penEdge22.s), .071, 7 ], ...gates18.map(g => [ g.title, ...g.E.q(g.t, "上西门" === g.title ? 13.56 : 16.05), -g.a, .283 ]), [ "登墙石阶", ...access22[0], 1.57, .29 ], [ "魁星楼回廊", KX, KZ - 1.94, -.734, -.179, 11.4 ], [ "下东门墙头", ...e18.q(gates18[2].t + 15.36), 3.11, .075, 7 ], [ "上东门街牌楼", ...across16(arms16[1], 32), 1.657, .254 ], [ "西南门街牌楼", -288, 130, 0, .208 ], [ "李氏石牌楼", 169, -10, Math.PI / 2, .205 ], [ "正南门内", ...gates18[3].at(-20), Math.PI, .243 ], [ fair25 ? "楼东街 · 逢集" : "楼东街 · 平日", 39.18, -9.261, 1.64, .077 ], front27(gates18[4]), [ "瓮城南口", ...w18.q(gates18[5].t + 16.12, 11), -Math.PI / 2 - w18.a, .242 ], [ "脊上陶俑", ...gates18[4].E.q(gates18[4].t, 5.3), 0, 0, 13.13 ], [ "市楼洪钟", -1.017, 1.168, .729, -.246, 10.36 ] ];
+const anchors17 = [ [ "魁星楼", KX - 9, KZ - 15.588, Math.PI - .524, .336 ], [ "东南墙头", ...bowed22(11), -2.1, .232, 7 ], [ "楼西街", -14, -1.78, 1.699, .367 ], [ "市楼十字口", 0, 0, Math.PI / 2, .092 ], [ "上西门街", ...across16(arms16[0], 15), 1.66, .044 ], [ "上东门街", ...across16(arms16[1], 15), -1.482, .034 ], [ "下西门街", -230, -132, -Math.PI / 2, .044 ], [ "下东门街", 145, -10, Math.PI / 2, .055 ], [ "明柱与木梯", KX, KZ - 2.53, 3.14, .094, 7 ], [ "竖笔", ...penEdge22.q(28.93), Math.atan2(-penEdge22.c, -penEdge22.s), .071, 7 ], ...gates18.map(g => [ g.title, ...g.E.q(g.t, "上西门" === g.title ? 13.56 : 16.05), -g.a, .283 ]), [ southStairs.title, ...access22[0], southStairs.yaw, .16 ], [ "魁星楼回廊", KX, KZ - 1.94, -.734, -.179, 11.4 ], [ "下东门墙头", ...e18.q(gates18[2].t + 15.36), 3.11, .075, 7 ], [ "上东门街牌楼", ...across16(arms16[1], 32), 1.657, .254 ], [ "西南门街牌楼", -288, 130, 0, .208 ], [ "李氏石牌楼", 169, -10, Math.PI / 2, .205 ], [ "正南门内", ...gates18[3].at(-20), Math.PI, .243 ], [ fair25 ? "楼东街 · 逢集" : "楼东街 · 平日", 39.18, -9.261, 1.64, .077 ], front27(gates18[4]), [ "瓮城南口", ...w18.q(gates18[5].t + 16.12, 11), -Math.PI / 2 - w18.a, .242 ], [ "脊上陶俑", ...gates18[4].E.q(gates18[4].t, 5.3), 0, 0, 13.13 ], [ "市楼洪钟", -1.017, 1.168, .729, -.246, 10.36 ] ];
 
 for (const i of [ 1, 6, 7, 8 ]) {
   precinctStops19[i][1] += 132;

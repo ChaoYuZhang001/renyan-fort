@@ -48,6 +48,13 @@ window.ready = !1;
     }
   }();
   travel24();
+  for (const stair of stairways) {
+    const main = stair === southStairs;
+    const bottom = main ? 65 : stops.push([stair.title,...stair.route[0],stair.yaw,.16])-1;
+    more24.set("#"+stair.id,bottom);
+    stair.wallStop = main ? stops.findIndex(s => s[0] === "南墙墙顶") :
+      stops.push([stair.title+"上口",...stair.route[3],stair.yaw-Math.PI/2,-.24,wallPlan.height])-1;
+  }
   !function() {
     const group = document.createElement("details");
     group.id = "plates27";

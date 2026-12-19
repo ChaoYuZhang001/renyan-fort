@@ -228,7 +228,7 @@ function tryPath34(start, end, grid, side, cap) {
   const X = start[0], Z = start[1], U = end[0], V = end[1];
   if (Math.hypot(X - U, Z - V) > 39) return null;
   const insideRadius = inside22(X, Z) ? Math.max(0, closest22(X, Z).d - 14) : 0;
-  const free = (x, z) => !!clear23(x, z) && (Math.abs(x - X) + Math.abs(z - Z) < insideRadius && (x < southStairs.x - 1 || x > southStairs.top + 4 || z < southStairs.z - 3 || z > southStairs.wallZ + 1) || 0 === elevation(x, z, 0) && allow18(x, z, 0));
+  const free = (x, z) => !!clear23(x, z) && (Math.abs(x - X) + Math.abs(z - Z) < insideRadius || 0 === elevation(x, z, 0) && allow18(x, z, 0));
   if (!free(X, Z) || !free(U, V)) return null;
   const clearLine = (x, z, u, v, margin = 0) => {
     const d = Math.hypot(u - x, v - z), n = 1 + Math.floor(d / .067), dx = (u - x) / n, dz = (v - z) / n;

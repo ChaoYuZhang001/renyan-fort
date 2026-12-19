@@ -96,7 +96,9 @@ function spot() {
     if (lastSpotIndex >= 114 && ph > 8) return stops[lastSpotIndex][0];
     if (ph > 9) return "魁星楼回廊";
     if (0 === ph && Math.hypot(px - gates18[5].x, pz - gates18[5].z) < 22 && w18.uv(px, pz)[1] > 5) return "上西门瓮城";
-    if (ph > 0 && ph < 6.98) return "登墙石阶";
+    const stair = nearestStair(px,pz);
+    const [su,sv] = stair.edge.uv(px,pz);
+    if ((ph > 0 && ph < 6.98) || (su > stair.start - 10 && su < stair.top + 4 && sv > stair.z - 4 && sv < -.5)) return stair.title;
     if (Math.hypot(px - KX, pz - KZ) < 17) return ph > 6 ? "魁星楼" : "魁星楼下";
     if (Math.hypot(px - pen18[0], pz - pen18[1]) < 15) return "竖笔";
     for (const g of gates18) if (Math.hypot(px - g.x, pz - g.z) < 19) return g.title + (ph > 5 ? "墙头" : "");
@@ -104,7 +106,6 @@ function spot() {
     if (fair25 && pz < -13.8 && pz > -44.81 && Math.abs(px - mainX16(pz)) < 4.077) return "正街 · 逢集";
     if (fair25 && Math.abs(pz + 10) < 4.14 && px > 42 && px < 82) return "楼东街 · 逢集";
     if (fair25 && Math.abs(pz + 14) < 4.14 && px < -49 && px > -90) return "楼西街 · 逢集";
-    if (px > southStairs.x - 12 && px < southStairs.top + 4 && pz > southStairs.z - 5.23) return "登墙石阶";
     if (Math.abs(px + 288) < 6 && pz >= -17) return "西南门街";
     if (px > 340 && pz > 0) return "东墙内";
     if (pz > 205 && Math.abs(px - mainX16(pz)) >= 9) return "南墙内";

@@ -143,10 +143,12 @@ function guide(dt) {
       }
       return;
     }
-    const ascending = px > southStairs.x - 2 && px < southStairs.top + 1 && Math.abs(pz - southStairs.z) < 1.23;
+    const stair = nearestStair(px,pz);
+    const [u,v] = stair.edge.uv(px,pz);
+    const ascending = u > stair.start - 2 && u < stair.top + 1 && Math.abs(v - stair.z) < 1.23;
     const dif = Math.atan2(Math.sin(Math.atan2(dx, -dz) - yaw), Math.cos(Math.atan2(dx, -dz) - yaw));
     yaw += dif * (1 - Math.exp(-4.05 * dt));
-    let pitch = ascending ? dx > 0 ? .255 : -.488 : ph > 6.7 ? -.088 : .064;
+    let pitch = ascending ? dx * stair.edge.c - dz * stair.edge.s > 0 ? .255 : -.488 : ph > 6.7 ? -.088 : .064;
     Math.hypot(KX - px, KZ - pz) < 25 && (pitch = ph > 6.7 ? .136 : .32);
     tilt += (pitch - tilt) * (1 - Math.exp(3.4 * -dt));
     dirty = !0;

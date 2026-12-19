@@ -35,7 +35,7 @@ function panelBox(mat, x, y, z, w, h, d, ang = 0, tiling = 4.2, tint = 1) {
 
 function elevation(x, z, old) {
   if (!cross14) return 0;
-  return old > 9 ? 11.4 : southStairs.elevation(x, z, old);
+  return old > 9 ? 11.4 : nearestStair(x,z).elevation(x, z, old);
 }
 
 function passes(x, z, h) {

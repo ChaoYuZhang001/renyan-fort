@@ -2645,7 +2645,7 @@ function magnify33(factor) {
 
 // src/tour/fortifications.js
 const {
-  axis: axis16, arms: arms16, wall: wallPlan, stairs: southStairs, yard: familyPlan,
+  axis: axis16, arms: arms16, wall: wallPlan, stairs: southStairs, stairways, nearestStair, yard: familyPlan,
   streets: streets24, corners: corners22, bowed: bowed22, edges: edges18, gates: gates18,
   perimeter: perimeter22, tower: [KX, KZ], closest: closest22, inside: inside22, playerRadius
 } = window.fortPlan;
@@ -3387,7 +3387,7 @@ function earth18() {
           const offset = outer ? rail22 : -rail22;
           const segments = [ [ Math.max(mitre22(E, offset, !0), u - len / 2 < .01 ? -20 : u - len / 2), Math.min(E.l + mitre22(E, offset, !1), u + len / 2 > E.l - .01 ? E.l + 20 : u + len / 2) ] ];
           const gaps = [];
-          if (E === southStairs.edge && !outer) gaps.push(southStairs.gap);
+          if (!outer) for (const stair of stairways) if (stair.edge === E) gaps.push(stair.gap);
           18 === E.i && gaps.push([ l - 5.56, l ]);
           19 === E.i && gaps.push([ 0, 5.56 ]);
           if (E === penEdge22) {
@@ -3474,7 +3474,7 @@ function earth18() {
   shaft([ [ 0, 0 ], [ 1.31, 0 ], [ 1.31, .25 ], [ 1.21, .34 ], [ 1.21, .54 ], [ 1.06, .66 ], [ .999, .88 ], [ .784, 4.23 ], [ .67, 5.26 ], [ .566, 5.71 ] ], "masonry");
   shaft([ [ .566, 5.71 ], [ .436, 6.31 ], [ .26, 6.87 ], [ .119, 7.47 ], [ .069, 7.78 ], [ .045, 7.891 ], [ .028, 7.92 ], [ 0, 7.93 ] ], "coal");
   for (let [y, r] of [ [ .18, 1.36 ], [ .54, 1.24 ], [ .79, 1.14 ], [ 1.16, 1.042 ], [ 5.4, .712 ], [ 5.64, .613 ] ]) shaft([ [ r - .15, y - .052 ], [ r, y - .048 ], [ r, y + .037 ], [ r - .156, y + .055 ] ], "head");
-  drawSouthStairs(southStairs);
+  for (const stair of stairways) drawWallStairs(stair);
   !function(X, Z) {
     const pi = Math.PI, da = 2 * pi / 24, F = 11.4;
     const face = (a, x, y, z) => [ X + x * Math.cos(a) + z * Math.sin(a), y, Z + z * Math.cos(a) - x * Math.sin(a) ];
@@ -3735,20 +3735,25 @@ function earth18() {
   seed = sv;
 }
 
-function drawSouthStairs({ treads, z, run, width, railOffset, railWidth, landing: L }) {
+function drawWallStairs({ edge, treads, z, run, width, railOffset, railWidth, landing: L }) {
+  const oriented = draw => (mat, u, y, v, w, h, d) => {
+    const [X,Z] = edge.q(u,v);
+    draw(mat, X, y, Z, w, h, d, edge.a);
+  };
+  const stone = oriented(cube), panel = oriented(panelBox);
   for (const { x, h, last } of treads) {
-    panelBox("old", x, .5 * h, z, run + .012, h, width - .13, 0, 2.01);
-    cube("step", x, h - .0375, z, run + (last ? -.1 : .025), .075, width);
-    for (const side of [ -1, 1 ]) cube("masonry", x, .5 * (h + .473), z + railOffset * side, run + .009, h + .47, railWidth);
+    panel("old", x, .5 * h, z, run + .012, h, width - .13);
+    stone("step", x, h - .0375, z, run + (last ? -.1 : .025), .075, width);
+    for (const side of [ -1, 1 ]) stone("masonry", x, .5 * (h + .473), z + railOffset * side, run + .009, h + .47, railWidth);
   }
   const end = L.railEnd + 1.02, height = wallPlan.height;
-  panelBox("old", L.x, (height - .1) / 2, (end + L.minZ) / 2, L.width, height - .1, end - L.minZ);
-  cube("step", L.x, height - .062, (L.minZ + L.maxZ) / 2, L.width + .04, .124, L.maxZ - L.minZ);
-  cube("old", L.x + .05, height + .18, L.minZ + .21, L.width - .04, .371, .263);
+  panel("old", L.x, (height - .1) / 2, (end + L.minZ) / 2, L.width, height - .1, end - L.minZ);
+  stone("step", L.x, height - .062, (L.minZ + L.maxZ) / 2, L.width + .04, .124, L.maxZ - L.minZ);
+  stone("old", L.x + .05, height + .18, L.minZ + .21, L.width - .04, .371, .263);
   for (const side of [ 1, -1 ]) {
     const first = side === 1 ? L.minZ + .3 : z + 1.28, len = L.railEnd - first;
-    panelBox("old", L.x + L.railOffset * side, height + .192, first + len / 2, L.railWidth, .384, len);
-    cube("step", L.x + L.railOffset * side, height + .415, first + len / 2, .271, .069, len + .01);
+    panel("old", L.x + L.railOffset * side, height + .192, first + len / 2, L.railWidth, .384, len);
+    stone("step", L.x + L.railOffset * side, height + .415, first + len / 2, .271, .069, len + .01);
   }
 }
 
@@ -3764,7 +3769,7 @@ function allow18(x, z, h) {
     if (v >= 4.33 && v < 18 && Math.abs(u) < 17) return u > -9.77 && u < 9.8 && v < 16.64 && v > 5.4 || Math.abs(u) < 1.2 && v <= 5.41 || u >= 9.35 && u < 25.25 && Math.abs(v - 11) < 1.2;
   }
   if (h > 9) return r < 2.108 && r > 1.82;
-  const stairs = southStairs.allows(x, z, h);
+  const stairs = nearestStair(x,z).allows(x, z, h);
   if (stairs !== null) return stairs;
   if (h > 6.72) return function(x, z) {
     const dx = x - KX, dz = z - KZ, r = Math.hypot(dx, dz), n = wallPlan.clearCrown;
@@ -4019,7 +4024,7 @@ function panelBox(mat, x, y, z, w, h, d, ang = 0, tiling = 4.2, tint = 1) {
 
 function elevation(x, z, old) {
   if (!cross14) return 0;
-  return old > 9 ? 11.4 : southStairs.elevation(x, z, old);
+  return old > 9 ? 11.4 : nearestStair(x,z).elevation(x, z, old);
 }
 
 function passes(x, z, h) {
@@ -4353,7 +4358,7 @@ function tryPath34(start, end, grid, side, cap) {
   const X = start[0], Z = start[1], U = end[0], V = end[1];
   if (Math.hypot(X - U, Z - V) > 39) return null;
   const insideRadius = inside22(X, Z) ? Math.max(0, closest22(X, Z).d - 14) : 0;
-  const free = (x, z) => !!clear23(x, z) && (Math.abs(x - X) + Math.abs(z - Z) < insideRadius && (x < southStairs.x - 1 || x > southStairs.top + 4 || z < southStairs.z - 3 || z > southStairs.wallZ + 1) || 0 === elevation(x, z, 0) && allow18(x, z, 0));
+  const free = (x, z) => !!clear23(x, z) && (Math.abs(x - X) + Math.abs(z - Z) < insideRadius || 0 === elevation(x, z, 0) && allow18(x, z, 0));
   if (!free(X, Z) || !free(U, V)) return null;
   const clearLine = (x, z, u, v, margin = 0) => {
     const d = Math.hypot(u - x, v - z), n = 1 + Math.floor(d / .067), dx = (u - x) / n, dz = (v - z) / n;
@@ -11158,6 +11163,8 @@ function focusLabel() {
     $("zoomPaint").textContent = zoomed14 ? "看全貌" : "看井心";
   }
   const action = mode22(), k = "市楼" === action ? onTower ? "下楼" : "上市楼" : action;
+  const stairAction = ["登城墙","继续登墙","下城墙","墙上选路"].includes(k);
+  climb.hidden = stairAction || walkingAuto;
   if (k !== lastLabel) {
     $("upstairs").textContent = k;
     lastLabel = k;
@@ -11808,7 +11815,7 @@ const kPath22 = [ ...access22, ...around22.slice(-6).reverse(), [ KX - 3.78, KZ 
 
 const toRamp22 = [ [ 349, -10 ], [ 349, 40 ], [ 344, 60 ], [ 340, 84 ], [ 336, 99 ], [ 332.9, 114 ], [ 331.8, 117 ], ...Array.from({
   length: 13
-}, (_, i) => [ 166 + 180 * Math.cos((i + 6) * Math.PI / 36), 40 + 180 * Math.sin((i + 6) * Math.PI / 36) ]), [ access22[0][0], southStairs.z - 3.23 ] ];
+}, (_, i) => [ 166 + 180 * Math.cos((i + 6) * Math.PI / 36), 40 + 180 * Math.sin((i + 6) * Math.PI / 36) ]), [ access22[0][0], access22[0][1] - 3.23 ] ];
 
 let action22 = null;
 
@@ -11832,13 +11839,27 @@ function follow22(points, style, done) {
   $("hint").style.opacity = 0;
 }
 
-function walk22(what) {
-  jumpTo("down" === what ? stops.findIndex(s => "南墙墙顶" === s[0]) : 65);
-  "loop" === what ? follow22(loop22, "loop") : "down" === what ? follow22(access22.slice().reverse(), "steps") : follow22(access22, "steps", () => {
-    yaw = -Math.PI / 2;
-    tilt = -.065;
-    dirty = !0;
-  });
+function stairStop(stair) {
+  return more24.get("#" + stair.id);
+}
+
+function arriveOnWall(stair) {
+  yaw = stair.yaw - Math.PI;
+  tilt = -.065;
+  dirty = true;
+}
+
+function walk22(what, stair = nearestStair(px,pz)) {
+  if (what === "loop") {
+    jumpTo(65);
+    return follow22(loop22, "loop");
+  }
+  if (what === "down") {
+    jumpTo(stair.wallStop);
+    return follow22(stair.route.slice().reverse(), "steps");
+  }
+  jumpTo(stairStop(stair));
+  follow22(stair.route, "steps", () => arriveOnWall(stair));
 }
 
 function mode22() {
@@ -11851,7 +11872,15 @@ function mode22() {
   if (walkingAuto) return "停下自由走";
   if ([ 73, 75, 76, 114, 115 ].includes(lastSpotIndex) && ph > 0) return "回地面";
   const r = Math.hypot(px - KX, pz - KZ);
-  return ph > 9 && r < 5.12 ? "下旋梯" : ph > 6.7 && r < 4.95 ? "上旋梯" : ph > 0 && ph < 7 && Math.abs(pz - southStairs.z) < 1.23 ? Math.sin(yaw) > 0 ? "继续登墙" : "下城墙" : ph > 6.7 && Math.hypot(px - southStairs.landing.x, pz - southStairs.wallZ) < 8 ? "下城墙" : ph > 6.7 ? "墙上选路" : px >= southStairs.x - 14 && px <= southStairs.x + .1 && Math.abs(pz - southStairs.z) < 2 ? "登城墙" : r < 33 || gates18.some(g => Math.hypot(px - g.x, pz - g.z) < 24) ? "去登墙处" : "市楼";
+  if (ph > 9 && r < 5.12) return "下旋梯";
+  if (ph > 6.7 && r < 4.95) return "上旋梯";
+  const stair = nearestStair(px,pz);
+  const [u,v] = stair.edge.uv(px,pz);
+  if (ph > 0 && ph < wallPlan.height && Math.abs(v-stair.z) < 1.23)
+    return Math.cos(yaw-stair.yaw) > 0 ? "继续登墙" : "下城墙";
+  if (ph > 6.7) return Math.hypot(u-stair.landing.x, v) < 8 ? "下城墙" : "墙上选路";
+  if (u >= stair.start - 14 && u <= stair.start + .1 && Math.abs(v-stair.z) < 2) return "登城墙";
+  return r < 33 || gates18.some(g => Math.hypot(px-g.x,pz-g.z) < 24) ? "去登墙处" : "市楼";
 }
 
 function descend22() {
@@ -11884,7 +11913,7 @@ function context22() {
   }();
   if ("停下自由走" === k) return stopAuto();
   if ("回地面" === k) return jumpTo(lastSpotIndex >= 76 ? 1 : 62);
-  if ("去登墙处" === k) return jumpTo(65);
+  if ("去登墙处" === k) return jumpTo(stairStop(nearestStair(px,pz)));
   if ("墙上选路" === k) return openPane("nav22");
   if ("下旋梯" === k || "上旋梯" === k) {
     const down = "下旋梯" === k, start = down ? descend22 : spiralStart18;
@@ -11935,18 +11964,21 @@ function context22() {
     }(down);
     return path ? follow22(path, "gallery", start) : openPane("nav22");
   }
-  return "下城墙" === k ? follow22(southStairs.descend(px, pz), "steps") : "登城墙" === k || "继续登墙" === k ? follow22(ph > 0 ? access22.slice(2) : [ [ Math.min(px, southStairs.x - .18), southStairs.z ], ...access22.slice(1) ], "steps", () => {
-    yaw = -Math.PI / 2;
-    tilt = -.065;
-    dirty = !0;
-  }) : void 0;
+  const stair = nearestStair(px,pz);
+  if ("下城墙" === k) return follow22(stair.descend(px,pz),"steps");
+  if ("登城墙" === k || "继续登墙" === k) {
+    const [u] = stair.edge.uv(px,pz);
+    const approach = stair.edge.q(Math.min(u,stair.start-.18),stair.z);
+    const path = ph > 0 ? stair.route.slice(2) : [approach,...stair.route.slice(1)];
+    follow22(path, "steps", () => arriveOnWall(stair));
+  }
 }
 
 let descending22 = !1;
 
 const tower17 = [ [ 0, 17, 0, .46, 1.2 ], [ 0, 6, 0, .23, .12 ], [ 0, 0, 0, .1, .4 ], [ 0, 0, -1.57, .04, 1.24 ], [ 0, 0, 0, 1.56, 2.03 ], [ 0, 0, 1.57, .06, 1.61 ], [ 7, 0, 1.3, .054, .17 ], [ 17, -2.7, 1.24, .06, .15 ], [ 35, -8.8, 1.54, .025, .2 ], [ 90, -10, 1.53, .019, .06 ], [ 307, -10, 0, .235, 1.87 ], [ KX, KZ - 1.94, 0, -.115, 1.65 ] ];
 
-const anchors17 = [ [ "魁星楼", KX - 9, KZ - 15.588, Math.PI - .524, .336 ], [ "东南墙头", ...bowed22(11), -2.1, .232, 7 ], [ "楼西街", -14, -1.78, 1.699, .367 ], [ "市楼十字口", 0, 0, Math.PI / 2, .092 ], [ "上西门街", ...across16(arms16[0], 15), 1.66, .044 ], [ "上东门街", ...across16(arms16[1], 15), -1.482, .034 ], [ "下西门街", -230, -132, -Math.PI / 2, .044 ], [ "下东门街", 145, -10, Math.PI / 2, .055 ], [ "明柱与木梯", KX, KZ - 2.53, 3.14, .094, 7 ], [ "竖笔", ...penEdge22.q(28.93), Math.atan2(-penEdge22.c, -penEdge22.s), .071, 7 ], ...gates18.map(g => [ g.title, ...g.E.q(g.t, "上西门" === g.title ? 13.56 : 16.05), -g.a, .283 ]), [ "登墙石阶", ...access22[0], 1.57, .29 ], [ "魁星楼回廊", KX, KZ - 1.94, -.734, -.179, 11.4 ], [ "下东门墙头", ...e18.q(gates18[2].t + 15.36), 3.11, .075, 7 ], [ "上东门街牌楼", ...across16(arms16[1], 32), 1.657, .254 ], [ "西南门街牌楼", -288, 130, 0, .208 ], [ "李氏石牌楼", 169, -10, Math.PI / 2, .205 ], [ "正南门内", ...gates18[3].at(-20), Math.PI, .243 ], [ fair25 ? "楼东街 · 逢集" : "楼东街 · 平日", 39.18, -9.261, 1.64, .077 ], front27(gates18[4]), [ "瓮城南口", ...w18.q(gates18[5].t + 16.12, 11), -Math.PI / 2 - w18.a, .242 ], [ "脊上陶俑", ...gates18[4].E.q(gates18[4].t, 5.3), 0, 0, 13.13 ], [ "市楼洪钟", -1.017, 1.168, .729, -.246, 10.36 ] ];
+const anchors17 = [ [ "魁星楼", KX - 9, KZ - 15.588, Math.PI - .524, .336 ], [ "东南墙头", ...bowed22(11), -2.1, .232, 7 ], [ "楼西街", -14, -1.78, 1.699, .367 ], [ "市楼十字口", 0, 0, Math.PI / 2, .092 ], [ "上西门街", ...across16(arms16[0], 15), 1.66, .044 ], [ "上东门街", ...across16(arms16[1], 15), -1.482, .034 ], [ "下西门街", -230, -132, -Math.PI / 2, .044 ], [ "下东门街", 145, -10, Math.PI / 2, .055 ], [ "明柱与木梯", KX, KZ - 2.53, 3.14, .094, 7 ], [ "竖笔", ...penEdge22.q(28.93), Math.atan2(-penEdge22.c, -penEdge22.s), .071, 7 ], ...gates18.map(g => [ g.title, ...g.E.q(g.t, "上西门" === g.title ? 13.56 : 16.05), -g.a, .283 ]), [ southStairs.title, ...access22[0], southStairs.yaw, .16 ], [ "魁星楼回廊", KX, KZ - 1.94, -.734, -.179, 11.4 ], [ "下东门墙头", ...e18.q(gates18[2].t + 15.36), 3.11, .075, 7 ], [ "上东门街牌楼", ...across16(arms16[1], 32), 1.657, .254 ], [ "西南门街牌楼", -288, 130, 0, .208 ], [ "李氏石牌楼", 169, -10, Math.PI / 2, .205 ], [ "正南门内", ...gates18[3].at(-20), Math.PI, .243 ], [ fair25 ? "楼东街 · 逢集" : "楼东街 · 平日", 39.18, -9.261, 1.64, .077 ], front27(gates18[4]), [ "瓮城南口", ...w18.q(gates18[5].t + 16.12, 11), -Math.PI / 2 - w18.a, .242 ], [ "脊上陶俑", ...gates18[4].E.q(gates18[4].t, 5.3), 0, 0, 13.13 ], [ "市楼洪钟", -1.017, 1.168, .729, -.246, 10.36 ] ];
 
 for (const i of [ 1, 6, 7, 8 ]) {
   precinctStops19[i][1] += 132;
@@ -12437,7 +12469,9 @@ function spot() {
     if (lastSpotIndex >= 114 && ph > 8) return stops[lastSpotIndex][0];
     if (ph > 9) return "魁星楼回廊";
     if (0 === ph && Math.hypot(px - gates18[5].x, pz - gates18[5].z) < 22 && w18.uv(px, pz)[1] > 5) return "上西门瓮城";
-    if (ph > 0 && ph < 6.98) return "登墙石阶";
+    const stair = nearestStair(px,pz);
+    const [su,sv] = stair.edge.uv(px,pz);
+    if ((ph > 0 && ph < 6.98) || (su > stair.start - 10 && su < stair.top + 4 && sv > stair.z - 4 && sv < -.5)) return stair.title;
     if (Math.hypot(px - KX, pz - KZ) < 17) return ph > 6 ? "魁星楼" : "魁星楼下";
     if (Math.hypot(px - pen18[0], pz - pen18[1]) < 15) return "竖笔";
     for (const g of gates18) if (Math.hypot(px - g.x, pz - g.z) < 19) return g.title + (ph > 5 ? "墙头" : "");
@@ -12445,7 +12479,6 @@ function spot() {
     if (fair25 && pz < -13.8 && pz > -44.81 && Math.abs(px - mainX16(pz)) < 4.077) return "正街 · 逢集";
     if (fair25 && Math.abs(pz + 10) < 4.14 && px > 42 && px < 82) return "楼东街 · 逢集";
     if (fair25 && Math.abs(pz + 14) < 4.14 && px < -49 && px > -90) return "楼西街 · 逢集";
-    if (px > southStairs.x - 12 && px < southStairs.top + 4 && pz > southStairs.z - 5.23) return "登墙石阶";
     if (Math.abs(px + 288) < 6 && pz >= -17) return "西南门街";
     if (px > 340 && pz > 0) return "东墙内";
     if (pz > 205 && Math.abs(px - mainX16(pz)) >= 9) return "南墙内";
@@ -12698,10 +12731,12 @@ function guide(dt) {
       }
       return;
     }
-    const ascending = px > southStairs.x - 2 && px < southStairs.top + 1 && Math.abs(pz - southStairs.z) < 1.23;
+    const stair = nearestStair(px,pz);
+    const [u,v] = stair.edge.uv(px,pz);
+    const ascending = u > stair.start - 2 && u < stair.top + 1 && Math.abs(v - stair.z) < 1.23;
     const dif = Math.atan2(Math.sin(Math.atan2(dx, -dz) - yaw), Math.cos(Math.atan2(dx, -dz) - yaw));
     yaw += dif * (1 - Math.exp(-4.05 * dt));
-    let pitch = ascending ? dx > 0 ? .255 : -.488 : ph > 6.7 ? -.088 : .064;
+    let pitch = ascending ? dx * stair.edge.c - dz * stair.edge.s > 0 ? .255 : -.488 : ph > 6.7 ? -.088 : .064;
     Math.hypot(KX - px, KZ - pz) < 25 && (pitch = ph > 6.7 ? .136 : .32);
     tilt += (pitch - tilt) * (1 - Math.exp(3.4 * -dt));
     dirty = !0;
@@ -13370,15 +13405,23 @@ const climb = document.createElement("button");
 
 climb.textContent = "上城墙";
 
-climb.onclick = () => walk22("steps");
+climb.onclick = () => {
+  const mode = mode22();
+  if (["登城墙","继续登墙","下城墙","墙上选路"].includes(mode)) return context22();
+  walk22("steps");
+};
 
 $("more").prepend(climb);
 
 jump22(quick22, "杨树林 · 位置示意", () => { jumpTo(more24.get("#poplars")); spot(); });
 
-h22(quick22, "南墙石阶");
+h22(quick22, "八处登城石阶 · 位置推演");
+const stairNote = document.createElement("small");
+stairNote.textContent = "选一处前往梯脚，再点「登城墙」或按 E。旧时梯道的数量和位置待考。";
+quick22.append(stairNote);
+for (const stair of stairways) jump22(quick22, stair.title, () => jumpTo(stairStop(stair)));
 
-for (const [text, mode] of [ [ "登上城墙", "steps" ], [ "环行七门", "loop" ], [ "走下城墙", "down" ] ]) jump22(quick22, text + "　›", () => walk22(mode)).className = "dark22";
+for (const [text, mode] of [ [ "就近登墙", "steps" ], [ "环行七门", "loop" ], [ "就近下墙", "down" ] ]) jump22(quick22, text + "　›", () => walk22(mode)).className = "dark22";
 
 jump22(quick22, "墙顶选路", () => {
   $("jump").close();
@@ -13397,7 +13440,7 @@ jump22(nav, "继续自由走", () => nav.close());
 
 jump22(nav, "从石阶绕行七门　›", () => walk22("loop")).className = "dark22";
 
-jump22(nav, "从石阶下墙　›", () => walk22("down"));
+jump22(nav, "从最近的石阶下墙　›", () => walk22("down"));
 
 h22(nav, "直接前往");
 
@@ -13418,9 +13461,20 @@ coarse && ($("hint").textContent = "摇杆走动　·　拖动环顾");
 function plan18() {
   const outline = corners22.map(p => p.join(",")).join(" ");
   const rows = streets24.map(({p: p}, i) => '<polyline class="' + (i < 8 ? "mainStreet" : "smallStreet") + '" points="' + p.map(q => q.join(",")).join(" ") + '"/>');
-  const tags = [ ["杨林·示意", more24.get("#poplars"), ...poplar35.centre, 0, -89], ...gates18.map(({title: title, x: x, z: z}, i) => [ title, 58 + i, x, z, x < -300 ? -82 : x > 300 ? 80 : 0, z > 214 ? 58 : 0, !0 ]), [ "登墙石阶", 65, ...access22[0], 0, 58 ], [ "市楼", 113, 0, 0, 55, 36 ], [ "兴国寺", 78, -71, -73, -43, -43 ], [ "李家祠堂", 77, 307, -70, -82, 0 ], [ "张家祠堂", 96, 125, -450, 88, 27 ], [ "曹家祠堂", 98, -236, 166, 60, -21 ], [ "常家祠堂", 97, -262, -87, -17, 57 ], [ "魁星楼", 48, KX, KZ, 76, 33 ], [ "子夏庙", 86, 50, -515, 34, -66 ], [ "王家巷", more24.get("#lane-wang"), -147, -402, -15, 37 ], [ "西巷", more24.get("#lane-west"), -105, -275, -8, 38 ] ].map(([name, id, x, z, dx, dz, gate]) => {
+  const stairLabels = {
+    wall:[122,288], "wall-g1":[435,-518], "wall-g2":[435,-225], "wall-g3":[435,-73],
+    "wall-g5":[-375,168], "wall-g6":[-435,-456], "wall-g7":[-435,-74], "wall-north":[-95,-642]
+  };
+  const tags = [
+    ["杨林·示意", more24.get("#poplars"), ...poplar35.centre, 0, -89], ...gates18.map(({title: title, x: x, z: z}, i) => [ title, 58 + i, x, z, x < -300 ? -82 : x > 300 ? 80 : 0, z > 214 ? 58 : 0, !0 ]),
+    ...stairways.map(stair => {
+      const [x, z] = stair.route[0];
+      const [tx, tz] = stairLabels[stair.id];
+      return [ stair.title, stairStop(stair), x, z, tx - x, tz - z, false, stair.id ];
+    }),
+    [ "市楼", 113, 0, 0, 55, 36 ], [ "兴国寺", 78, -71, -73, -43, -43 ], [ "李家祠堂", 77, 307, -70, -82, 0 ], [ "张家祠堂", 96, 125, -450, 88, 27 ], [ "曹家祠堂", 98, -236, 166, 60, -21 ], [ "常家祠堂", 97, -262, -87, -17, 57 ], [ "魁星楼", 48, KX, KZ, 76, 33 ], [ "子夏庙", 86, 50, -515, 34, -66 ], [ "王家巷", more24.get("#lane-wang"), -147, -402, -15, 37 ], [ "西巷", more24.get("#lane-west"), -105, -275, -8, 38 ] ].map(([name, id, x, z, dx, dz, gate, stair]) => {
     const w = 28 * name.length + 20;
-    return '<g tabindex="0" role="button" aria-label="到' + name + '" class="label' + (gate ? " gate" : "") + '" data-stop="' + id + '" transform="translate(' + x + " " + z + ')"><line x2="' + dx + '" y2="' + dz + '"/><circle r="9"/><rect x="' + (dx - w / 2) + '" y="' + (dz - 22) + '" rx="6" width="' + w + '" height="44"/><text x="' + dx + '" y="' + (dz + 10) + '">' + name + "</text></g>";
+    return '<g tabindex="0" role="button" aria-label="到' + name + '" class="label' + (gate ? " gate" : stair ? ' stair" data-stair="' + stair : "") + '" data-stop="' + id + '" transform="translate(' + x + " " + z + ')"><line x2="' + dx + '" y2="' + dz + '"/><circle r="9"/><rect x="' + (dx - w / 2) + '" y="' + (dz - 22) + '" rx="6" width="' + w + '" height="44"/><text x="' + dx + '" y="' + (dz + 10) + '">' + name + "</text></g>";
   });
   const westGate = gates18[5];
   const barbican = '<path d="M' + westGate.x + " " + (westGate.z - 12) + 'h-19 v24 h5 m9 0 h5" stroke="#776a52" stroke-width="6" fill="none"/><path d="M' + westGate.x + " " + westGate.z + 'h-10 v36 l-6 -8 m6 8 l6 -8" fill="none" stroke="#a46037" stroke-width="4"/>';
@@ -13563,6 +13617,13 @@ window.ready = !1;
     }
   }();
   travel24();
+  for (const stair of stairways) {
+    const main = stair === southStairs;
+    const bottom = main ? 65 : stops.push([stair.title,...stair.route[0],stair.yaw,.16])-1;
+    more24.set("#"+stair.id,bottom);
+    stair.wallStop = main ? stops.findIndex(s => s[0] === "南墙墙顶") :
+      stops.push([stair.title+"上口",...stair.route[3],stair.yaw-Math.PI/2,-.24,wallPlan.height])-1;
+  }
   !function() {
     const group = document.createElement("details");
     group.id = "plates27";

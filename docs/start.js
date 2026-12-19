@@ -233,12 +233,14 @@
     const workers = Array.from({length:data.quality.name === 'low' ? 4 : 6},async () => {
       while (queue.length && !data.failed) await queue.shift()()
     })
-    await Promise.all([...workers, script('three.min.js'), script('poplar.js'), script('plan.js')])
+    await Promise.all([...workers, script('three.min.js'), script('poplar.js')])
     if (data.failed) return
     info.textContent = '点亮市楼，准备入堡'
     status.textContent = '98%'
     meter.value = 98
     await new Promise(requestAnimationFrame)
+    if (!window.fortPlan && document.readyState !== 'complete') await new Promise(resolve => document.addEventListener('DOMContentLoaded',resolve,{once:true}))
+    if (!window.fortPlan) throw Error('plan.js')
     await script('tour.js')
   }
   load().catch(fail)

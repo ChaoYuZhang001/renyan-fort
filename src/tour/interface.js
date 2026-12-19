@@ -110,15 +110,23 @@ const climb = document.createElement("button");
 
 climb.textContent = "上城墙";
 
-climb.onclick = () => walk22("steps");
+climb.onclick = () => {
+  const mode = mode22();
+  if (["登城墙","继续登墙","下城墙","墙上选路"].includes(mode)) return context22();
+  walk22("steps");
+};
 
 $("more").prepend(climb);
 
 jump22(quick22, "杨树林 · 位置示意", () => { jumpTo(more24.get("#poplars")); spot(); });
 
-h22(quick22, "南墙石阶");
+h22(quick22, "八处登城石阶 · 位置推演");
+const stairNote = document.createElement("small");
+stairNote.textContent = "选一处前往梯脚，再点「登城墙」或按 E。旧时梯道的数量和位置待考。";
+quick22.append(stairNote);
+for (const stair of stairways) jump22(quick22, stair.title, () => jumpTo(stairStop(stair)));
 
-for (const [text, mode] of [ [ "登上城墙", "steps" ], [ "环行七门", "loop" ], [ "走下城墙", "down" ] ]) jump22(quick22, text + "　›", () => walk22(mode)).className = "dark22";
+for (const [text, mode] of [ [ "就近登墙", "steps" ], [ "环行七门", "loop" ], [ "就近下墙", "down" ] ]) jump22(quick22, text + "　›", () => walk22(mode)).className = "dark22";
 
 jump22(quick22, "墙顶选路", () => {
   $("jump").close();
@@ -137,7 +145,7 @@ jump22(nav, "继续自由走", () => nav.close());
 
 jump22(nav, "从石阶绕行七门　›", () => walk22("loop")).className = "dark22";
 
-jump22(nav, "从石阶下墙　›", () => walk22("down"));
+jump22(nav, "从最近的石阶下墙　›", () => walk22("down"));
 
 h22(nav, "直接前往");
 

@@ -6,7 +6,7 @@ import {plan, syncMap} from '../scripts/map.mjs'
 syncMap(true)
 const read = file => readFileSync(new URL('../docs/'+file,import.meta.url),'utf8')
 const tour = read('tour.js')
-const {gates, wall, stairs, edges, yard, playerRadius, tower, closest, inside, streets} = plan
+const {gates, wall, stairs, stairways, nearestStair, edges, yard, playerRadius, tower, closest, inside, streets} = plan
 const masonry = [], steps = []
 // Use the same geometry builders, grid and movement functions as the browser.
 // The drawing sinks record locations and dimensions instead of using a GPU.
@@ -18,7 +18,7 @@ const scope = {
   $:()=>map, openPane:noop, more24:new Map(), px:0, pz:0, yaw:0,
   corners22:plan.corners, streets24:streets, access22:stairs.route, penEdge22:edges[9],
   wallPlan:wall, cross14:true, lastSpotIndex:-1, stops27:[], loft34:{buildings:[]},
-  southStairs:stairs, familyPlan:yard, playerRadius, edges18:edges, gates18:gates,
+  southStairs:stairs, stairways, nearestStair, stairStop:s=>65+stairways.indexOf(s), familyPlan:yard, playerRadius, edges18:edges, gates18:gates,
   KX:tower[0], KZ:tower[1], w18:edges[9], pen18:edges[9].q(22),
   closest22:closest, inside22:inside, wide22:false, post22:wall.postOffset, foot28:wall.baseHalf,
   poplar35:runInNewContext(read('poplar.js')+'\ncreatePoplarGrove()'),
@@ -33,7 +33,7 @@ const scope = {
     if (m==='step' && d===stairs.width) steps.push({x,z,top:y+h/2,w})
   }
 }
-const parts = ['plan18','drawSouthStairs','allow18','solid','elevation','passes','featureDoor34',
+const parts = ['plan18','drawWallStairs','allow18','solid','elevation','passes','featureDoor34',
   'local34','gate23','indexCollisions','clear23'].map(name => {
     const start=tour.indexOf('function '+name+'(')
     const end=tour.indexOf('\n}',start)
@@ -48,7 +48,7 @@ for (const [i,{x,z}] of gates.entries()) {
 }
 assert(map.innerHTML.includes('data-stop="65" transform="translate('+stairs.route[0].join(' ')+')"'))
 for (const {p} of streets) assert(map.innerHTML.includes('points="'+p.map(q=>q.join(',')).join(' ')+'"'))
-scope.drawSouthStairs(stairs)
+for(const stair of stairways) scope.drawWallStairs(stair)
 scope.gate23(1)
 scope.gate23(-1)
 scope.indexCollisions()
@@ -97,18 +97,27 @@ for (const edge of edges) {
   }
 }
 
-assert.equal(steps.length,39)
+assert.equal(stairways.length,8)
+assert.equal(steps.length,39*8)
+for (const stair of stairways) {
+  assert(map.innerHTML.includes('data-stop="'+scope.stairStop(stair)+'" transform="translate('+stair.route[0].join(' ')+')"'))
+  assert.equal(walk(stair.route),wall.height,stair.title)
+  assert.equal(walk(stair.route.slice().reverse(),wall.height),0,stair.title)
+  assert.equal(walk([stair.route[3],...stair.descend(...stair.route[3])],wall.height),0,stair.title)
+  assert(stair.gap[0]>0 && stair.gap[1]<stair.edge.l)
+  const middle = stair.edge.q(stair.start+8,stair.z)
+  const height = elevation(...middle,0)
+  assert.equal(walk([middle,...stair.descend(...middle)],height),0)
+}
 for (const {x,z,top,w} of steps) {
   const floor=elevation(x,z,0)
   assert(Math.abs(floor-top)<stairs.rise && Math.abs(floor-elevation(x+w/3,z,0))<.1)
-  for (const sign of [-1,1]) assert(!passes(x,z+sign*stairs.railOffset,floor))
+  const s=nearestStair(x,z), [u,v]=s.edge.uv(x,z)
+  assert(Math.abs(v-s.z)<1e-6)
+  for (const sign of [-1,1]) assert(!passes(...s.edge.q(u,v+sign*s.railOffset),floor))
 }
 const circuit = runInNewContext(tour.slice(tour.indexOf('const turn22 ='),tour.indexOf('const kPath22 ='))+'loop22',scope)
 assert.equal(walk(circuit),0)
-assert.equal(walk(stairs.route),wall.height)
-assert.equal(walk(stairs.route.slice().reverse(),wall.height),0)
-assert.equal(walk([stairs.route[3],...stairs.descend(...stairs.route[3])],wall.height),0)
-
 assert.equal(doors34.showcase.length,2)
 for (const q of doors34.showcase) {
   const door={closed:false}
@@ -125,4 +134,4 @@ for (const [x,z,w,d] of masonry) {
   assert(!passes(x,z,0),'Courtyard wall missing at '+[x,z])
   for (const s of [-1,1]) assert(!passes(x+s*w*.49,z+s*d*.49,0))
 }
-console.log('Verified',samples,'path and wall samples, 7 gates, 39 treads, 2 courtyard doors and both maps.')
+console.log('Verified',samples,'path and wall samples, 7 gates, 8 stairways, 312 treads, 2 courtyard doors and both maps.')

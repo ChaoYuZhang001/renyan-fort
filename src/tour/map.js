@@ -1,9 +1,20 @@
 function plan18() {
   const outline = corners22.map(p => p.join(",")).join(" ");
   const rows = streets24.map(({p: p}, i) => '<polyline class="' + (i < 8 ? "mainStreet" : "smallStreet") + '" points="' + p.map(q => q.join(",")).join(" ") + '"/>');
-  const tags = [ ["杨林·示意", more24.get("#poplars"), ...poplar35.centre, 0, -89], ...gates18.map(({title: title, x: x, z: z}, i) => [ title, 58 + i, x, z, x < -300 ? -82 : x > 300 ? 80 : 0, z > 214 ? 58 : 0, !0 ]), [ "登墙石阶", 65, ...access22[0], 0, 58 ], [ "市楼", 113, 0, 0, 55, 36 ], [ "兴国寺", 78, -71, -73, -43, -43 ], [ "李家祠堂", 77, 307, -70, -82, 0 ], [ "张家祠堂", 96, 125, -450, 88, 27 ], [ "曹家祠堂", 98, -236, 166, 60, -21 ], [ "常家祠堂", 97, -262, -87, -17, 57 ], [ "魁星楼", 48, KX, KZ, 76, 33 ], [ "子夏庙", 86, 50, -515, 34, -66 ], [ "王家巷", more24.get("#lane-wang"), -147, -402, -15, 37 ], [ "西巷", more24.get("#lane-west"), -105, -275, -8, 38 ] ].map(([name, id, x, z, dx, dz, gate]) => {
+  const stairLabels = {
+    wall:[122,288], "wall-g1":[435,-518], "wall-g2":[435,-225], "wall-g3":[435,-73],
+    "wall-g5":[-375,168], "wall-g6":[-435,-456], "wall-g7":[-435,-74], "wall-north":[-95,-642]
+  };
+  const tags = [
+    ["杨林·示意", more24.get("#poplars"), ...poplar35.centre, 0, -89], ...gates18.map(({title: title, x: x, z: z}, i) => [ title, 58 + i, x, z, x < -300 ? -82 : x > 300 ? 80 : 0, z > 214 ? 58 : 0, !0 ]),
+    ...stairways.map(stair => {
+      const [x, z] = stair.route[0];
+      const [tx, tz] = stairLabels[stair.id];
+      return [ stair.title, stairStop(stair), x, z, tx - x, tz - z, false, stair.id ];
+    }),
+    [ "市楼", 113, 0, 0, 55, 36 ], [ "兴国寺", 78, -71, -73, -43, -43 ], [ "李家祠堂", 77, 307, -70, -82, 0 ], [ "张家祠堂", 96, 125, -450, 88, 27 ], [ "曹家祠堂", 98, -236, 166, 60, -21 ], [ "常家祠堂", 97, -262, -87, -17, 57 ], [ "魁星楼", 48, KX, KZ, 76, 33 ], [ "子夏庙", 86, 50, -515, 34, -66 ], [ "王家巷", more24.get("#lane-wang"), -147, -402, -15, 37 ], [ "西巷", more24.get("#lane-west"), -105, -275, -8, 38 ] ].map(([name, id, x, z, dx, dz, gate, stair]) => {
     const w = 28 * name.length + 20;
-    return '<g tabindex="0" role="button" aria-label="到' + name + '" class="label' + (gate ? " gate" : "") + '" data-stop="' + id + '" transform="translate(' + x + " " + z + ')"><line x2="' + dx + '" y2="' + dz + '"/><circle r="9"/><rect x="' + (dx - w / 2) + '" y="' + (dz - 22) + '" rx="6" width="' + w + '" height="44"/><text x="' + dx + '" y="' + (dz + 10) + '">' + name + "</text></g>";
+    return '<g tabindex="0" role="button" aria-label="到' + name + '" class="label' + (gate ? " gate" : stair ? ' stair" data-stair="' + stair : "") + '" data-stop="' + id + '" transform="translate(' + x + " " + z + ')"><line x2="' + dx + '" y2="' + dz + '"/><circle r="9"/><rect x="' + (dx - w / 2) + '" y="' + (dz - 22) + '" rx="6" width="' + w + '" height="44"/><text x="' + dx + '" y="' + (dz + 10) + '">' + name + "</text></g>";
   });
   const westGate = gates18[5];
   const barbican = '<path d="M' + westGate.x + " " + (westGate.z - 12) + 'h-19 v24 h5 m9 0 h5" stroke="#776a52" stroke-width="6" fill="none"/><path d="M' + westGate.x + " " + westGate.z + 'h-10 v36 l-6 -8 m6 8 l6 -8" fill="none" stroke="#a46037" stroke-width="4"/>';

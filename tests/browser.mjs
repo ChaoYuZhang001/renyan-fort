@@ -167,6 +167,44 @@ async function navigate(page) {
   await scene(page)
 }
 
+async function wallStairs(page) {
+  const ids = ['wall','wall-g1','wall-g2','wall-g3','wall-g5','wall-g6','wall-g7','wall-north']
+  const stops = await page.evaluate(()=>stairways.map(({id,title,route})=>({id,title,route})))
+  assert.equal(stops.length,ids.length)
+  for (const id of ids) {
+    const stair = stops.find(s=>s.id===id || s.id==='#'+id)
+    assert.ok(stair,'Missing stairway #'+id)
+    // Listen after gotoPublic. Simulate both legs in this task so software rendering
+    // need not draw every tread. Keep the real keyboard, routing and collision code.
+    const points = await page.evaluate(async hash=>{
+      await new Promise(resolve=>{
+        addEventListener('hashchange',resolve,{once:true})
+        location.hash = hash
+      })
+      const position = ()=>[px,pz,ph]
+      function walk() {
+        for (const type of ['keydown','keyup']) {
+          document.dispatchEvent(new KeyboardEvent(type,{code:'KeyE',key:'e',bubbles:true}))
+        }
+        let onFlight = false
+        for (let i=0; i<2400 && walkingAuto; i++) {
+          guide(1/60)
+          if (ph>2 && ph<5) onFlight = true
+        }
+        return {position:position(),finished:!walkingAuto && onFlight}
+      }
+      return [{position:position(),finished:true},walk(),walk()]
+    },id)
+    for (const [i,{position:[x,z,h],finished}] of points.entries()) {
+      const [X,Z] = stair.route[i===1 ? 3 : 0]
+      const H = i===1 ? 7 : 0
+      const label = '#'+id+' '+stair.title+' '+['entry','ascent','descent'][i]
+      assert.ok(finished && Math.hypot(x-X,z-Z)<.05 && Math.abs(h-H)<.01,
+        label+' expected '+[X,Z,H]+' got '+[x,z,h])
+    }
+  }
+}
+
 async function retryTexture(page) {
   let damaged, repair = false, retries = 0
   await page.route(/\/(textures|assets)\/[^/]+\.(webp|jpg|png)$/,route=>{
@@ -242,6 +280,8 @@ async function test(browser, mobile) {
       console.log('Map, door and stairs OK')
       await restore(page)
       console.log('WebGL restoration OK')
+      await wallStairs(page)
+      console.log('Eight wall stairways up and down OK')
     }
     assert.deepEqual(errors,[])
   } catch (error) {

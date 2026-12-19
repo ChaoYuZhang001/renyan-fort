@@ -33,7 +33,19 @@ plan.gates.forEach(({title,x,z},i) => {
   assert.equal(ids.get(id).name,title)
   near(id,x,z)
 })
-near('steps',plan.stairs.x,plan.stairs.z)
+assert.equal(plan.stairways.length,8)
+assert.equal(new Set(plan.stairways.map(s=>s.id)).size,8)
+for(const {id,title,route} of plan.stairways) {
+  const key = id==='wall' ? 'steps' : id
+  near(key,...route[0])
+  const entry = ids.get(key)
+  assert.equal(entry.level,'illustration')
+  assert.equal(entry.name,title)
+  assert.equal(entry.extra.route,id)
+  const markers = overview.split('href="walk.html#'+id+'"')
+  assert.equal(markers.length,2,'Expected one map link for '+id)
+  assert(markers[1].split('</a>')[0].includes('>'+title+'</text>'),id)
+}
 near('yard',plan.yard.x,plan.yard.z)
 near('kuixing',...plan.tower)
 near('poplars',...runInNewContext(read('docs/poplar.js')+'\ncreatePoplarGrove().centre'))
