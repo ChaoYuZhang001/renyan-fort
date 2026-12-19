@@ -3307,7 +3307,7 @@ function deck25(E, start, end, r, base, top, mat, trim) {
 // Ordinary curtain walls. Brick exterior, rammed earth core.
 // The cut follows the existing mitered triangles, without another surface or a new thickness.
 const outer36Scene = (() => {
-  const note = "堡墙采用夯土芯，外包青砖。内侧保留夯土，包砖厚度及接缝做法待核。";
+  const note = "堡墙为夯土芯、外包青砖。本版按内外两面包砖复原，内侧包砖范围和厚度待核。南墙石阶供漫游登城，旧时梯道的数量和位置尚待考。";
   let mode = new URLSearchParams(location.search).get("wall") === "earth" ? "earth" : "brick";
   const parts = [], faceUV = [], towerUV = [], edges = new Set();
   let sections = 0, towers = 0, returns = 0;
@@ -3335,52 +3335,36 @@ const outer36Scene = (() => {
     const indices = taper.index.array, key = new Map(), outer = [], rest = [];
     const pos = [], norm = [], earthUV = [];
     const local = Array.from({length:p.count},(_,j) => E.uv(p.getX(j),p.getZ(j)));
-    for (let f=0; f<indices.length; f+=3) {
-      const tri = indices.subarray(f,f+3);
-      if (!tri.every(j => local[j][1] > 0)) {
-        rest.push(...tri);
+    // Move both sloping sides and exposed jambs to the same brick batch.
+    // Keep the common vertices, so the inner corners and stair landing stay flush.
+    let sides = 0;
+    for (let f=0; f<indices.length; f+=6) {
+      const quad=indices.subarray(f,f+6), u=local[quad[0]][0];
+      const outside=quad.every(j=>local[j][1]>0);
+      const inside=quad.every(j=>local[j][1]<0);
+      const jamb=quad.every(j=>Math.abs(local[j][0]-u)<.0002)
+        && (E.g.some(g=>Math.abs(Math.abs(u-g.t)-5.499)<.0002)
+          || E.i===18 && Math.abs(E.l-u-2.9)<.0002
+          || E.i===19 && Math.abs(u-2.9)<.0002);
+      if (!outside && !inside && !jamb) {
+        rest.push(...quad);
         continue;
       }
-      for (const j of tri) {
+      if (jamb) returns++;
+      else sides++;
+      for (const j of quad) {
         if (!key.has(j)) {
           key.set(j,key.size);
           pos.push(p.getX(j),p.getY(j),p.getZ(j));
           norm.push(n.getX(j),n.getY(j),n.getZ(j));
           earthUV.push(uv.getX(j),uv.getY(j));
-          // Use along-wall metres, with common course heights all round the fort.
-          faceUV.push((E.start+local[j][0])/3.7, p.getY(j)*1.18/3.7);
+          const along=jamb?local[j][1]:(inside?-1:1)*(E.start+local[j][0]);
+          faceUV.push(along/3.7,p.getY(j)*1.18/3.7);
         }
         outer.push(key.get(j));
       }
     }
-    if (key.size !== 4 || outer.length !== 6) throw Error("wall face " + E.i);
-    // The gate plinth is narrower than the foot of the wall. The little exposed
-    // return on each side has to be divided along the centre line as well.
-    for (let f=0; f<indices.length; f+=6) {
-      const quad = indices.subarray(f,f+6), j0 = quad[0], u = local[j0][0];
-      if (!quad.every(j => Math.abs(local[j][0]-u) < .0002)) continue;
-      if (!(E.g.some(g => Math.abs(Math.abs(u-g.t)-5.499)<.0002)
-            || E.i===18 && Math.abs(E.l-u-2.9)<.0002
-            || E.i===19 && Math.abs(u-2.9)<.0002)) continue;
-      const cut = new Map();
-      for (const j of quad) {
-        if (!cut.has(j)) {
-          const v = local[j][1], y = p.getY(j);
-          const [x,z] = E.q(u,0);
-          cut.set(j,pos.length/3);
-          pos.push(v>0?p.getX(j):x, y, v>0?p.getZ(j):z);
-          norm.push(n.getX(j),n.getY(j),n.getZ(j));
-          earthUV.push(v>0?uv.getX(j):0,uv.getY(j));
-          faceUV.push(Math.max(0,v)/3.7, y*1.18/3.7);
-          if (v>0) {
-            p.setXYZ(j,x,y,z);
-            uv.setX(j,0);
-          }
-        }
-        outer.push(cut.get(j));
-      }
-      returns++;
-    }
+    if (sides!==2) throw Error("Missing curtain wall section " + E.i);
     const panel = new T.BufferGeometry();
     panel.setAttribute("position",new T.Float32BufferAttribute(pos,3));
     panel.setAttribute("normal",new T.Float32BufferAttribute(norm,3));
