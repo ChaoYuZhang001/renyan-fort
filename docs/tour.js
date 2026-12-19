@@ -12536,6 +12536,18 @@ function spot() {
     $("here").textContent = lastName;
     return;
   }
+  // On the two bridge decks, the landmark across the moat can be closer than the gate.
+  if (cross14 && ph < .08) {
+    for (const index of [2, 4]) {
+      const gate = gates18[index];
+      const [along, outside] = gate.E.uv(px, pz);
+      if (Math.abs(along - gate.t) < 2.32 && outside >= 4 && outside <= 16.24) {
+        lastName = gate.title;
+        $("here").textContent = lastName;
+        return;
+      }
+    }
+  }
   let label = ph > 7.12 ? "城墙上" : ph > .08 ? "登城石阶" : Math.abs(px) < 6 && Math.abs(pz) < 10 ? "市楼" : px > 24 && px < 41 && pz < 11 && pz > -14 ? "魁星楼" : Math.abs(pz - 8) < 6 && px > 6 ? "楼东街" : Math.abs(pz - 8) < 6 && px < -13 && px > -37 ? "集市" : Math.abs(px) < 8 ? "正街" : "仁岩堡";
   label = cross14 && function() {
     if (lastSpotIndex === more24.get("#kui-ne") && 7 === ph && Math.hypot(px - KX, pz - KZ) < 7) return "奎星阁 · 东北面";
