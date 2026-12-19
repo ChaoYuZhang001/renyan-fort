@@ -3304,6 +3304,130 @@ function deck25(E, start, end, r, base, top, mat, trim) {
   batchGeom(g, mat);
 }
 
+// Ordinary curtain walls. Brick exterior, rammed earth core.
+// The cut follows the existing mitered triangles, without another surface or a new thickness.
+const outer36Scene = (() => {
+  const note = "堡墙采用夯土芯，外包青砖。内侧保留夯土，包砖厚度及接缝做法待核。";
+  let mode = new URLSearchParams(location.search).get("wall") === "earth" ? "earth" : "brick";
+  const parts = [], faceUV = [], towerUV = [], edges = new Set();
+  let sections = 0, towers = 0, returns = 0;
+  function set(next) {
+    if (next !== "earth" && next !== "brick") throw Error("wall must be earth or brick");
+    mode = next;
+    for (const p of parts) {
+      p.mesh.material = p[mode];
+      const uv = p.mesh.geometry.attributes.uv;
+      uv.array.set(mode === "brick" ? p.facing : p.soil);
+      uv.needsUpdate = true;
+    }
+    dirty = true;
+    return mode;
+  }
+  window.outer36 = Object.freeze({
+    get mode() { return mode; }, set, note,
+    get stats() { return {edges:edges.size, sections, towers, returns, batches:parts.length}; }
+  });
+
+  // Each BoxGeometry face has four independent corners. The outward side of every
+  // directed edge is local +v, including the two inward turns in the north wall.
+  function split(taper, E) {
+    const {position:p,normal:n,uv} = taper.attributes;
+    const indices = taper.index.array, key = new Map(), outer = [], rest = [];
+    const pos = [], norm = [], earthUV = [];
+    const local = Array.from({length:p.count},(_,j) => E.uv(p.getX(j),p.getZ(j)));
+    for (let f=0; f<indices.length; f+=3) {
+      const tri = indices.subarray(f,f+3);
+      if (!tri.every(j => local[j][1] > 0)) {
+        rest.push(...tri);
+        continue;
+      }
+      for (const j of tri) {
+        if (!key.has(j)) {
+          key.set(j,key.size);
+          pos.push(p.getX(j),p.getY(j),p.getZ(j));
+          norm.push(n.getX(j),n.getY(j),n.getZ(j));
+          earthUV.push(uv.getX(j),uv.getY(j));
+          // Use along-wall metres, with common course heights all round the fort.
+          faceUV.push((E.start+local[j][0])/3.7, p.getY(j)*1.18/3.7);
+        }
+        outer.push(key.get(j));
+      }
+    }
+    if (key.size !== 4 || outer.length !== 6) throw Error("wall face " + E.i);
+    // The gate plinth is narrower than the foot of the wall. The little exposed
+    // return on each side has to be divided along the centre line as well.
+    for (let f=0; f<indices.length; f+=6) {
+      const quad = indices.subarray(f,f+6), j0 = quad[0], u = local[j0][0];
+      if (!quad.every(j => Math.abs(local[j][0]-u) < .0002)) continue;
+      if (!(E.g.some(g => Math.abs(Math.abs(u-g.t)-5.499)<.0002)
+            || E.i===18 && Math.abs(E.l-u-2.9)<.0002
+            || E.i===19 && Math.abs(u-2.9)<.0002)) continue;
+      const cut = new Map();
+      for (const j of quad) {
+        if (!cut.has(j)) {
+          const v = local[j][1], y = p.getY(j);
+          const [x,z] = E.q(u,0);
+          cut.set(j,pos.length/3);
+          pos.push(v>0?p.getX(j):x, y, v>0?p.getZ(j):z);
+          norm.push(n.getX(j),n.getY(j),n.getZ(j));
+          earthUV.push(v>0?uv.getX(j):0,uv.getY(j));
+          faceUV.push(Math.max(0,v)/3.7, y*1.18/3.7);
+          if (v>0) {
+            p.setXYZ(j,x,y,z);
+            uv.setX(j,0);
+          }
+        }
+        outer.push(cut.get(j));
+      }
+      returns++;
+    }
+    const panel = new T.BufferGeometry();
+    panel.setAttribute("position",new T.Float32BufferAttribute(pos,3));
+    panel.setAttribute("normal",new T.Float32BufferAttribute(norm,3));
+    panel.setAttribute("uv",new T.Float32BufferAttribute(earthUV,2));
+    panel.setIndex(outer);
+    taper.setIndex(rest);
+    batchGeom(taper,"loess18");
+    batchGeom(panel,"wall36Face");
+    sections++;
+    edges.add(E.i);
+  }
+
+  function tower(E,u) {
+    // These 28 projections all lie on the field side. Their stone caps stay in place.
+    const [x,z] = E.q(u,3.27);
+    const g = new T.BoxGeometry(5.12,6.685,4.006);
+    const {position:p,normal:n,uv} = g.attributes;
+    for (let j=0; j<p.count; j++) {
+      const side=Math.abs(n.getX(j))>.5, flat=Math.abs(n.getY(j))>.5;
+      const U=side?p.getZ(j):p.getX(j), V=flat?p.getZ(j):p.getY(j);
+      uv.setXY(j,U/3.4,V/3.4);
+      const along = side ? Math.sign(n.getX(j))*(2.56+(2.003-p.getZ(j))) : U;
+      towerUV.push((E.start+u+along)/3.7,(V+3.329)*1.18/3.7);
+    }
+    g.rotateY(E.a);
+    g.translate(x,3.329,z);
+    batchGeom(g,"wall36Tower");
+    towers++;
+  }
+  function finishWall(start) {
+    const group = G.children.slice(start);
+    const find = name => group.find(x => !x.isInstancedMesh && x.userData.sourceName === name);
+    const brick = find("masonry").material;
+    detail33(brick,"masonry");
+    for (const name of ["wall36Face","wall36Tower"]) {
+      const mesh = find(name), earth = mesh.material;
+      detail33(earth,"loess");
+      const soil = mesh.geometry.attributes.uv.array.slice();
+      const facing = new Float32Array(name === "wall36Face" ? faceUV : towerUV);
+      if (soil.length !== facing.length) throw Error("wall UV mismatch");
+      parts.push({mesh, earth, brick, soil, facing});
+    }
+    set(mode);
+  }
+  return {split, tower, finishWall};
+})();
+
 function earth18() {
   const sv = seed;
   seed = 184225;
@@ -3347,7 +3471,7 @@ function earth18() {
         taper.computeVertexNormals();
         taper.rotateY(a);
         taper.translate(x, 3.5, z);
-        batchGeom(taper, "loess18");
+        outer36Scene.split(taper, E);
         for (let k = 0; k < 19; k++) {
           let h = .22 + .35 * k;
           const v = foot28 - h * (foot28 - .83) / 6.73;
@@ -3424,7 +3548,7 @@ function earth18() {
     for (let j = 0; j < number22(E, 28); j++) {
       let u = l * (j + .5) / number22(E, 28);
       E.g.some(f => Math.abs(f.t - u) < 10) && (u += u > l / 2 ? -16 : 16);
-      dress("loess", u, 3.329, 3.27, 5.12, 6.685, 4.006);
+      outer36Scene.tower(E,u);
       dress("old", u, 6.81, 3.27, 5.23, .366, 4.14);
       box("head", u, 7.05, 3.27, 5.29, .14, 4.18);
     }
@@ -3809,7 +3933,8 @@ const smallTemple25 = {
 
 const courtyard25 = [ [ -362.275757, -516.84566, -1.606, .224, 1.09 ], [ -373.269, -517.232, 3.1, .11, 1.01 ], [ -374.211, -490.449, 3.112, .016, .6 ] ];
 
-const sites22Bounds = [ [ "张家祠堂", 125, -436, 30, 26 ], [ "常家祠堂", -262, -64, 32, 46 ], [ "曹家祠堂", -236, 197, 41, 54 ], [ "街北宅院", 196, -491, 22, 25 ], null, null, null, null, null, [ "正街南段宅院", -36, 200, 23, 32 ], null, [ "西南门外照壁", -288, 253.5, 11, 1 ], null ].map(s => s || [ "", 0, 0, 0, 0 ]);
+/* halls36 */
+const sites22Bounds = [ [ "张家祠堂", 125, -433.16, 16, 38.4 ], [ "常家祠堂", -262, -64, 32, 46 ], [ "曹家祠堂", -236, 197, 41, 54 ], [ "街北宅院", 196, -491, 22, 25 ], null, null, null, null, null, [ "正街南段宅院", -36, 200, 23, 32 ], null, [ "西南门外照壁", -288, 253.5, 11, 1 ], null ].map(s => s || [ "", 0, 0, 0, 0 ]);
 
 const extraSites22 = sites22Bounds.map(([name, x, z, w, d], i) => name ? 11 === i ? [ name, x, z - 7.54, Math.PI, .062 ] : [ name, x, z + 5.14, 0, .185 ] : [ "", 0, 0, 0, 0 ]);
 
@@ -6093,9 +6218,9 @@ const streets24 = [ {
 }, {
   k: "zhang",
   n: "张家祠堂门前",
-  p: [ [ 125, -429 ], [ 125, -435 ] ],
+  p: [ [ 125, -429 ], [ 125, -433.16 ] ],
   w: 3.6,
-  L: 6
+  L: 4.16
 }, {
   k: "stage",
   n: "街旁小巷",
@@ -7602,8 +7727,9 @@ function travel24() {
   go(guan25, "正街路西 · 小关帝庙", entry("guan-small", "路西小殿", smallTemple25.x + 7.167, smallTemple25.z + .07, -1.589, .224));
   go(guan25, "小殿门联", entry("couplet", "小殿门联", smallTemple25.x + 5.893, smallTemple25.z - .002, -1.571, .152));
   go(shrines, "李祠 · 后园", entry("garden", "李氏祠堂 · 上院后部", 306.439, -109.58, -.91, -.144));
-  go(shrines, "李祠 · 后门", entry("li-back", "李氏祠堂 · 后门", 307.084, -114.102, -.02, .078));
+  go(shrines, "李祠 · 后门", entry("li-back", "李氏祠堂 · 后门", 307.084, -110.702, -.02, .078));
   const lic29 = fgroup("李氏祠堂 · 从戏台到后门");
+  el(shrines, "small", "按每丈约 3.2 米折算，张祠约 16 × 38.4 米，李祠约 32 × 96 米，院界为推定。曹祠据记载在西南门街丁字口东南角，旧街口未定位，图中曹祠位置为示意。");
   lic29.id = "li29";
   for (const [k, n, i] of [ [ "li-stage", "戏场院", 79 ], [ "li-second", "二院", 80 ], [ "li-upper", "上院", 81 ], [ "li-hall", "主殿五间", 82 ] ]) {
     more24.set("#" + k, i);
@@ -7611,7 +7737,7 @@ function travel24() {
   }
   go(lic29, "北侧后门", more24.get("#li-back"));
   window.courtWalk29 = () => {
-    let r = [ [ 307, -34, 3.14, .266, 2.1 ], [ 307, -44, 0, .095, .85 ], [ 307, -57, 1.46, .079, 1.15 ], [ 307, -66, 0, .11, .85 ], [ 307, -77, 0, .213, 1.44 ], [ 307, -81.7, 0, .265, 1.66 ], [ 321.093, -81.7, 0, .081, .96 ], [ 321.093, -97.23, 0, .053, .85 ], [ 321.093, -109.86, -1.57, -.09, 1.37 ], [ 307, -109.86, -1.01, -.14, 1.7 ], [ 307, -114.2, 0, .08, 1.31 ], [ 307, -120.19, 0, .04, .72 ] ];
+    let r = [ [ 307, -34, 3.14, .266, 2.1 ], [ 307, -44, 0, .095, .85 ], [ 307, -57, 1.46, .079, 1.15 ], [ 307, -66, 0, .11, .85 ], [ 307, -77, 0, .213, 1.44 ], [ 307, -81.7, 0, .265, 1.66 ], [ 321.093, -81.7, 0, .081, .96 ], [ 321.093, -97.23, 0, .053, .85 ], [ 321.093, -109.86, -1.57, -.09, 1.37 ], [ 307, -109.86, -1.01, -.14, 1.7 ], [ 307, -110.8, 0, .08, 1.31 ], [ 307, -120.19, 0, .04, .72 ] ];
     r.local24 = !0;
     tour16(r);
     spot();
@@ -7638,7 +7764,7 @@ function travel24() {
   const land32 = fgroup("菜地、水面与院落");
   const moatView32 = entry("moat-view", "下东门桥 · 护城河", 366, -11.75, 0, -.26);
   const vegSpot32 = entry("li-veg", "李氏祠堂 · 菜畦近看", 311.5, -108.79, 2.73, -.5);
-  const wellSpot32 = entry("li-well", "李氏祠堂 · 井沿", 302.458, -111.48, 0, -.97);
+  const wellSpot32 = entry("li-well", "李氏祠堂 · 井沿", 302.458, -110.48, 0, -.97);
   go(land32, "下东门桥看水纹", moatView32);
   go(near33, "下东门桥 · 树影", moatView32);
   go(near33, "李祠 · 近看菜叶", vegSpot32);
@@ -7650,7 +7776,7 @@ function travel24() {
   go(lic29, "近看菜畦", vegSpot32);
   go(lic29, "井边", wellSpot32);
   go(land32, "王家巷院内水缸", entry("wang-jar", "王家巷 · 院内水缸", -119.27, -408.81, 0, -.67));
-  go(land32, "张祠三间正殿", entry("zhang-bays", "张氏宗祠 · 正殿三间", 125, -440, 0, .12));
+  go(land32, "张祠三间正殿", entry("zhang-bays", "张氏宗祠 · 正殿三间", 125, -455, 0, .12));
   poplar35.register({entry, el, go, tour, fgroup, parent: sec, begin: tour16});
   more24.set("#walk-poplars", more24.get("#poplars"));
   $("near23").after(sec);
@@ -7912,12 +8038,12 @@ function divisions25(e) {
 
 function garden25({P: P, B: B, S: S, rod: rod, edge: edge, lock: lock, sign: sign, L: L, X: X, Z: Z, roof: roof}) {
   for (const k of sign) {
-    edge(9.14 * k, L - .211, 14.718, .422);
+    edge(8.8905 * k, L - .211, 14.219, .422);
     B("beam", 1.651 * k, 1.406, L - .36, .202, 2.81, .312);
     B("post23", 1.642 * k, 1.264, L - 1.022, .136, 2.492, 1.517);
     lock(1.64 * k, L - 1.022, .183, 1.58);
     for (let y of [ .292, .956, 2.086 ]) B("walnut", 1.541 * k, y, L - 1.01, .083, .103, 1.472);
-    for (let t of [ 85.326, 94.639 ]) {
+    for (let t of [ 84.9, 92.65 ]) {
       tree(X + 10.492 * k, Z - t, 6.63 + .69 * rand(), "yard");
       trunk20(X + 10.492 * k, Z - t, .429, .429);
     }
@@ -7935,9 +8061,9 @@ function garden25({P: P, B: B, S: S, rod: rod, edge: edge, lock: lock, sign: sig
   }
   B("beam", 0, 2.627, L - .36, 4, .358, .435);
   roof(0, L - .414, 4.21, 2.292, 2.893, .751);
-  for (let j = 0; j < 8; j++) S("step", 0, .016, 92 + 1.02 * j, 1.349, .065, 1.004);
+  for (let j = 0; j < 4; j++) S("step", 0, .016, 92 + 1.02 * j, 1.349, .065, 1.004);
   0;
-  const f = frame23(X - 4.542, 0, Z - 94.816);
+  const f = frame23(X - 4.542, 0, Z - 93.816);
   for (let k = 0; k < 18; k++) {
     let a = k * Math.PI / 9;
     for (let j = 0; j < 3; j++) {
@@ -7952,7 +8078,7 @@ function garden25({P: P, B: B, S: S, rod: rod, edge: edge, lock: lock, sign: sig
   f.beam("twine24", 0, 1.677, .101, 0, .094, .101, .031, !1);
   f.beam("post23", 1.238, 1.691, 0, 1.238, 1.404, .186, .071, !1);
   f.beam("post23", 1.238, 1.403, .188, 1.477, 1.403, .188, .057, !1);
-  lock(-4.542, 94.816, 2.911, 1.927);
+  lock(-4.542, 93.816, 2.911, 1.927);
 }
 
 function zen25({X: X, Z: Z, B: B, S: S, edge: edge, lock: lock, sign: sign, roof: roof}) {
@@ -8672,8 +8798,14 @@ function populate() {
       seed = saved;
     }();
     finish();
-    earth18();
-    finish();
+    {
+      const wallStart36 = G.children.length;
+      earth18();
+      material.wall36Face = material.loess18;
+      material.wall36Tower = material.loess;
+      finish();
+      outer36Scene.finishWall(wallStart36);
+    }
     !function() {
       const pi = Math.PI;
       for (const [id, X, Z, a, r, R] of [ [ "zhang", 70, -481.99162, pi / 2 - Math.atan(.086), 1.536, 2.776 ], [ "jia", -288, 116, 0, 1.642, 2.882 ], [ "stone", 180, -10, pi / 2, 1.81, 0 ] ]) {
@@ -8797,7 +8929,7 @@ function populate() {
       const save = seed;
       seed = 120196;
       const pi = Math.PI;
-      for (const [X, Z, W, L, temple] of [ [ 307, -18, 33, 100, !1 ], [ -71, -29, 72, 90, !0 ] ]) {
+      for (const [X, Z, W, L, temple] of [ [ 307, -18, 32, 96, !1 ], [ -71, -29, 72, 90, !0 ] ]) {
         const line = temple ? [ 0, 25, 49 ] : [ 0, 28, 50 ];
         const P = (x, y, t) => [ X + x, y, Z - t ], sign = [ -1, 1 ];
         const B = (m, x, y, t, w, h, d, a = 0, q = 1) => cube(m, ...P(x, y, t), w, h, d, a, 0, q);
@@ -9945,7 +10077,7 @@ function populate() {
           B("stone", x, y - .5 * h - .101, t, w + .214, .111, .22);
         }
         function gate(t, span, H, cross) {
-          const e = .5 * span, opening = house ? 1.34 : 1.58, far = .5 * W - .85;
+          const e = .5 * span, opening = house ? 1.34 : 1.58, far = .5 * W - (id===0 ? 0 : .85);
           for (const f of ss) {
             boundary(f * (far + opening) * .5, t + .03, far - opening, .42, H - .663);
             S("masonry", f * (e + opening) * .5, .466 * H, t, e - opening, .932 * H, .821);
@@ -10039,11 +10171,11 @@ function populate() {
         const depth = house ? 4.235 : W > 28 ? 6.3 : 5.356, hallT = D - .5 * depth - 2.163;
         const n = 0 === id ? 3 : W >= 30 ? 5 : 3, A = Math.min(W - 5.02, house ? 10.654 : 5 === n ? 16.21 : 11.32);
         const center = 1 === id ? 19.16 : 2 === id ? 22.51 : null;
-        const outer = W / 2 - 1.013;
-        boundary(0, D - 1.035, W - 1.802, .389, house ? 2.65 : 2.96);
-        for (const f of ss) boundary(f * outer, .5 * D + .625, .42, D - 3.32, house ? 2.658 : 3.017);
-        if (!house) for (let r of ss) place23("drum24", "carved23", ...pt(1.979 * r, 0, 1.28), 0, .854, 1, .9, .92);
-        gate(2.472, house ? 5.49 : temple ? 7.7 : 1 === id ? 6.896 : 2 === id ? 9.572 : 8.423, y, !1);
+        const outer = W / 2 - (id===0 ? .21 : 1.013);
+        boundary(0, id===0 ? D-.1945 : D-1.035, id===0 ? W : W-1.802, .389, house ? 2.65 : 2.96);
+        for (const f of ss) boundary(f * outer, id===0 ? D/2 : D/2+.625, .42, id===0 ? D : D-3.32, house ? 2.658 : 3.017);
+        if (!house) for (let r of ss) place23("drum24", "carved23", ...pt(1.979 * r, 0, id===0 ? -1.012 : 1.28), 0, .854, 1, .9, .92);
+        gate(id===0 ? .18 : 2.472, house ? 5.49 : temple ? 7.7 : 1 === id ? 6.896 : 2 === id ? 9.572 : 8.423, y, !1);
         null !== center && gate(center, 6.873, 3.856, !0);
         const threshold = hallT - .5 * depth - 2.94;
         const paving = Math.ceil(threshold - 1);
@@ -12433,7 +12565,7 @@ function spot() {
     }
     if (spiral18) return "魁星楼 · 旋梯";
     for (const [n, x, z] of extra19) if (n && Math.hypot(x - px, z - pz) < 5.7) return n;
-    if (px > 289 && px < 325 && pz < -17 && pz > -119) return "李氏祠堂 · " + (pz < -98.42 ? "上院后部" : pz < -68 ? "上院 · 祖堂" : pz < -46 ? "二院" : "戏场院");
+    if (px > 291 && px < 323 && pz < -18 && pz > -114) return "李氏祠堂 · " + (pz < -98.42 ? "上院后部" : pz < -68 ? "上院 · 祖堂" : pz < -46 ? "二院" : "戏场院");
     if (px < -82.61 && px > -106.77 && pz < -31.42 && pz > -53.9) return "兴国寺 · 西南禅房院";
     if (px < -35 && px > -107 && pz < -27 && pz > -122) return "兴国寺";
     for (let q of annexes25) {
@@ -12543,8 +12675,8 @@ function spot() {
   if (cross14 && ph < .08) {
     const groveName = poplar35.nameAt(px, pz);
     if (groveName) label = innerWidth < 730 ? "杨林·示意" : groveName;
-    Math.abs(px - 125) < 13.2 && pz < -436.2 && pz > -448 && (label = "张氏宗祠 · 正殿三间");
-    Math.hypot(px - 302.458, pz + 112.816) < 1.87 && (label = "李祠 · 水井");
+    Math.abs(px - 125) < 7.7 && pz < -447 && pz > -464 && (label = "张氏宗祠 · 正殿三间");
+    Math.hypot(px - 302.458, pz + 111.816) < 1.87 && (label = "李祠 · 水井");
     Math.hypot(px - 311.5, pz + 108.79) < 1.19 && (label = "李祠 · 菜畦");
     Math.abs(px - 366) < 3.59 && Math.abs(pz + 10) < 2.05 && (label = "下东门桥 · 护城河");
     Math.hypot(px + 119.27, pz + 410.17) < 1.84 && (label = "王家巷 · 院内水缸");
