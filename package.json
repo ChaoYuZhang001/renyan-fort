@@ -1,0 +1,15 @@
+{
+  "name": "renyan-fort",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "meshes": "node scripts/meshes.mjs",
+    "textures": "python scripts/textures.py",
+    "test": "node scripts/build.mjs --check && node tests/check.mjs && node tests/quality.mjs && node tests/plan.mjs && node tests/evidence.mjs",
+    "test:browser": "node tests/browser.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1",
+    "pngjs": "7.0.0"
+  }
+}

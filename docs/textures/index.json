@@ -1,0 +1,968 @@
+{
+  "assets/surface-d1e6644fb742.webp": {
+    "high": [
+      "assets/surface-d1e6644fb742.webp",
+      896,
+      896,
+      298126
+    ],
+    "medium": [
+      "assets/surface-d1e6644fb742.webp",
+      896,
+      896,
+      298126
+    ],
+    "low": [
+      "textures/b99c7dfd21fb.webp",
+      512,
+      512,
+      96750
+    ],
+    "label": "bluecloth"
+  },
+  "assets/surface-76e4ef90f7b1.webp": {
+    "high": [
+      "assets/surface-76e4ef90f7b1.webp",
+      896,
+      896,
+      240674
+    ],
+    "medium": [
+      "assets/surface-76e4ef90f7b1.webp",
+      896,
+      896,
+      240674
+    ],
+    "low": [
+      "textures/6bb461508479.webp",
+      512,
+      512,
+      77492
+    ],
+    "label": "redcloth"
+  },
+  "assets/surface-f813aae26578.webp": {
+    "high": [
+      "assets/surface-f813aae26578.webp",
+      896,
+      896,
+      195960
+    ],
+    "medium": [
+      "assets/surface-f813aae26578.webp",
+      896,
+      896,
+      195960
+    ],
+    "low": [
+      "textures/b547b04770b1.webp",
+      512,
+      512,
+      49732
+    ],
+    "label": "striped"
+  },
+  "assets/surface-b8c1a1c172da.jpg": {
+    "high": [
+      "assets/surface-b8c1a1c172da.jpg",
+      768,
+      768,
+      312837
+    ],
+    "medium": [
+      "assets/surface-b8c1a1c172da.jpg",
+      768,
+      768,
+      312837
+    ],
+    "low": [
+      "textures/9202a209c2b5.webp",
+      512,
+      512,
+      95824
+    ],
+    "label": "reedmat"
+  },
+  "assets/surface-df6c8c36bc02.webp": {
+    "high": [
+      "assets/surface-df6c8c36bc02.webp",
+      1024,
+      1024,
+      332112
+    ],
+    "medium": [
+      "assets/surface-df6c8c36bc02.webp",
+      1024,
+      1024,
+      332112
+    ],
+    "low": [
+      "textures/9bcd2aba1428.webp",
+      512,
+      512,
+      76082
+    ],
+    "label": "pavers"
+  },
+  "assets/surface-875a68c1cfbb.jpg": {
+    "high": [
+      "assets/surface-875a68c1cfbb.jpg",
+      256,
+      256,
+      4839
+    ],
+    "medium": [
+      "assets/surface-875a68c1cfbb.jpg",
+      256,
+      256,
+      4839
+    ],
+    "low": [
+      "assets/surface-875a68c1cfbb.jpg",
+      256,
+      256,
+      4839
+    ],
+    "label": "ambient"
+  },
+  "assets/surface-99a77065c3c1.webp": {
+    "high": [
+      "assets/surface-99a77065c3c1.webp",
+      1024,
+      1024,
+      305784
+    ],
+    "medium": [
+      "assets/surface-99a77065c3c1.webp",
+      1024,
+      1024,
+      305784
+    ],
+    "low": [
+      "textures/82d4a435c8f0.webp",
+      512,
+      512,
+      63264
+    ],
+    "label": "kiln"
+  },
+  "assets/surface-792e1a2de44d.webp": {
+    "high": [
+      "assets/surface-792e1a2de44d.webp",
+      1024,
+      1024,
+      397548
+    ],
+    "medium": [
+      "assets/surface-792e1a2de44d.webp",
+      1024,
+      1024,
+      397548
+    ],
+    "low": [
+      "textures/027f0a24f058.webp",
+      512,
+      512,
+      76820
+    ],
+    "label": "earth"
+  },
+  "assets/surface-aa7fccbf4e2d.webp": {
+    "high": [
+      "assets/surface-aa7fccbf4e2d.webp",
+      1024,
+      1024,
+      295528
+    ],
+    "medium": [
+      "assets/surface-aa7fccbf4e2d.webp",
+      1024,
+      1024,
+      295528
+    ],
+    "low": [
+      "textures/dc946a1294f3.webp",
+      512,
+      512,
+      67470
+    ],
+    "label": "earthwall"
+  },
+  "assets/surface-73bb3bd51e30.webp": {
+    "high": [
+      "assets/surface-73bb3bd51e30.webp",
+      768,
+      768,
+      138754
+    ],
+    "medium": [
+      "assets/surface-73bb3bd51e30.webp",
+      768,
+      768,
+      138754
+    ],
+    "low": [
+      "textures/be402bf9c353.webp",
+      512,
+      512,
+      64188
+    ],
+    "label": "granite"
+  },
+  "assets/surface-8429f9b0a713.webp": {
+    "high": [
+      "assets/surface-8429f9b0a713.webp",
+      1024,
+      1024,
+      274684
+    ],
+    "medium": [
+      "assets/surface-8429f9b0a713.webp",
+      1024,
+      1024,
+      274684
+    ],
+    "low": [
+      "textures/7d8aecbb7ee2.webp",
+      512,
+      512,
+      51474
+    ],
+    "label": "timber"
+  },
+  "assets/surface-808a5b6656b2.webp": {
+    "high": [
+      "assets/surface-808a5b6656b2.webp",
+      1024,
+      1024,
+      225404
+    ],
+    "medium": [
+      "assets/surface-808a5b6656b2.webp",
+      1024,
+      1024,
+      225404
+    ],
+    "low": [
+      "textures/5761a85e817d.webp",
+      512,
+      512,
+      59532
+    ],
+    "label": "kilnN"
+  },
+  "assets/surface-4310f8a1b6a3.webp": {
+    "high": [
+      "assets/surface-4310f8a1b6a3.webp",
+      1024,
+      1024,
+      393172
+    ],
+    "medium": [
+      "assets/surface-4310f8a1b6a3.webp",
+      1024,
+      1024,
+      393172
+    ],
+    "low": [
+      "textures/ed4157adbc7c.webp",
+      512,
+      512,
+      91758
+    ],
+    "label": "earthN"
+  },
+  "assets/surface-a9d69926c359.webp": {
+    "high": [
+      "assets/surface-a9d69926c359.webp",
+      1024,
+      1024,
+      307080
+    ],
+    "medium": [
+      "assets/surface-a9d69926c359.webp",
+      1024,
+      1024,
+      307080
+    ],
+    "low": [
+      "textures/aabd5f28ac6b.webp",
+      512,
+      512,
+      81976
+    ],
+    "label": "earthwallN"
+  },
+  "assets/surface-3fbb04705699.webp": {
+    "high": [
+      "assets/surface-3fbb04705699.webp",
+      768,
+      768,
+      150800
+    ],
+    "medium": [
+      "assets/surface-3fbb04705699.webp",
+      768,
+      768,
+      150800
+    ],
+    "low": [
+      "textures/9d986445249d.webp",
+      512,
+      512,
+      83044
+    ],
+    "label": "graniteN"
+  },
+  "assets/surface-ea6f91b140e6.webp": {
+    "high": [
+      "assets/surface-ea6f91b140e6.webp",
+      1024,
+      1024,
+      170762
+    ],
+    "medium": [
+      "assets/surface-ea6f91b140e6.webp",
+      1024,
+      1024,
+      170762
+    ],
+    "low": [
+      "textures/f8e34cb4ea77.webp",
+      512,
+      512,
+      31140
+    ],
+    "label": "timberN"
+  },
+  "assets/surface-40a0cba69cde.jpg": {
+    "high": [
+      "assets/surface-40a0cba69cde.jpg",
+      2048,
+      816,
+      304319
+    ],
+    "medium": [
+      "assets/surface-40a0cba69cde.jpg",
+      2048,
+      816,
+      304319
+    ],
+    "low": [
+      "textures/2ce8237f4286.webp",
+      1024,
+      408,
+      58790
+    ],
+    "label": "mist"
+  },
+  "assets/surface-18c9036ed4ee.webp": {
+    "high": [
+      "assets/surface-18c9036ed4ee.webp",
+      768,
+      768,
+      82738
+    ],
+    "medium": [
+      "assets/surface-18c9036ed4ee.webp",
+      768,
+      768,
+      82738
+    ],
+    "low": [
+      "textures/0257723e5017.webp",
+      512,
+      512,
+      46532
+    ],
+    "label": "patina"
+  },
+  "assets/surface-e6e4c46758ea.jpg": {
+    "high": [
+      "assets/surface-e6e4c46758ea.jpg",
+      1536,
+      1536,
+      630253
+    ],
+    "medium": [
+      "textures/8e2016ac8fbf.webp",
+      1024,
+      1024,
+      242122
+    ],
+    "low": [
+      "textures/1a53c4ecb85e.webp",
+      512,
+      512,
+      53628
+    ],
+    "label": "slab"
+  },
+  "assets/surface-d2d400be574a.webp": {
+    "high": [
+      "assets/surface-d2d400be574a.webp",
+      896,
+      896,
+      263660
+    ],
+    "medium": [
+      "assets/surface-d2d400be574a.webp",
+      896,
+      896,
+      263660
+    ],
+    "low": [
+      "textures/ce510094ab1d.webp",
+      512,
+      512,
+      89670
+    ],
+    "label": "flower23"
+  },
+  "assets/surface-0df00fadf86b.webp": {
+    "high": [
+      "assets/surface-0df00fadf86b.webp",
+      896,
+      896,
+      211792
+    ],
+    "medium": [
+      "assets/surface-0df00fadf86b.webp",
+      896,
+      896,
+      211792
+    ],
+    "low": [
+      "textures/6231cbf221f9.webp",
+      512,
+      512,
+      60032
+    ],
+    "label": "gingham23"
+  },
+  "assets/surface-12e0207879e7.webp": {
+    "high": [
+      "assets/surface-12e0207879e7.webp",
+      1024,
+      1024,
+      491888
+    ],
+    "medium": [
+      "assets/surface-12e0207879e7.webp",
+      1024,
+      1024,
+      491888
+    ],
+    "low": [
+      "textures/300314a5763a.webp",
+      512,
+      512,
+      116634
+    ],
+    "label": "gravel23"
+  },
+  "assets/surface-3ca848d26572.webp": {
+    "high": [
+      "assets/surface-3ca848d26572.webp",
+      1024,
+      1024,
+      437256
+    ],
+    "medium": [
+      "assets/surface-3ca848d26572.webp",
+      1024,
+      1024,
+      437256
+    ],
+    "low": [
+      "textures/861ef04f5009.webp",
+      512,
+      512,
+      119092
+    ],
+    "label": "gravel23N"
+  },
+  "assets/surface-9e48e433a749.webp": {
+    "high": [
+      "assets/surface-9e48e433a749.webp",
+      768,
+      768,
+      108214
+    ],
+    "medium": [
+      "assets/surface-9e48e433a749.webp",
+      768,
+      768,
+      108214
+    ],
+    "low": [
+      "textures/f0f8c10a8933.webp",
+      512,
+      512,
+      47280
+    ],
+    "label": "lime23"
+  },
+  "assets/surface-571ddcba46cb.webp": {
+    "high": [
+      "assets/surface-571ddcba46cb.webp",
+      768,
+      768,
+      78878
+    ],
+    "medium": [
+      "assets/surface-571ddcba46cb.webp",
+      768,
+      768,
+      78878
+    ],
+    "low": [
+      "textures/75cfe4f5fa76.webp",
+      512,
+      512,
+      39240
+    ],
+    "label": "lime23N"
+  },
+  "assets/surface-04365fd3faef.webp": {
+    "high": [
+      "assets/surface-04365fd3faef.webp",
+      768,
+      768,
+      169108
+    ],
+    "medium": [
+      "assets/surface-04365fd3faef.webp",
+      768,
+      768,
+      169108
+    ],
+    "low": [
+      "textures/0d63279cb131.webp",
+      512,
+      512,
+      28428
+    ],
+    "label": "linen23"
+  },
+  "assets/surface-262599421177.webp": {
+    "high": [
+      "assets/surface-262599421177.webp",
+      768,
+      768,
+      96622
+    ],
+    "medium": [
+      "assets/surface-262599421177.webp",
+      768,
+      768,
+      96622
+    ],
+    "low": [
+      "textures/25966f9a6317.webp",
+      512,
+      512,
+      22876
+    ],
+    "label": "linen23N"
+  },
+  "assets/surface-ee83f37eec6f.webp": {
+    "high": [
+      "assets/surface-ee83f37eec6f.webp",
+      1024,
+      1024,
+      358920
+    ],
+    "medium": [
+      "assets/surface-ee83f37eec6f.webp",
+      1024,
+      1024,
+      358920
+    ],
+    "low": [
+      "textures/6548b03c0c3a.webp",
+      512,
+      512,
+      62014
+    ],
+    "label": "oiled23"
+  },
+  "assets/surface-78a6e10e2b7b.webp": {
+    "high": [
+      "assets/surface-78a6e10e2b7b.webp",
+      1024,
+      1024,
+      235910
+    ],
+    "medium": [
+      "assets/surface-78a6e10e2b7b.webp",
+      1024,
+      1024,
+      235910
+    ],
+    "low": [
+      "textures/cfe5dfbde9a3.webp",
+      512,
+      512,
+      44588
+    ],
+    "label": "oiled23N"
+  },
+  "assets/surface-ae0cc5d4725a.webp": {
+    "high": [
+      "assets/surface-ae0cc5d4725a.webp",
+      1024,
+      1024,
+      228244
+    ],
+    "medium": [
+      "assets/surface-ae0cc5d4725a.webp",
+      1024,
+      1024,
+      228244
+    ],
+    "low": [
+      "textures/1baeafdfe182.webp",
+      512,
+      512,
+      68366
+    ],
+    "label": "paversN"
+  },
+  "assets/surface-e3ff0f0421f6.webp": {
+    "high": [
+      "assets/surface-e3ff0f0421f6.webp",
+      1024,
+      1024,
+      299790
+    ],
+    "medium": [
+      "assets/surface-e3ff0f0421f6.webp",
+      1024,
+      1024,
+      299790
+    ],
+    "low": [
+      "textures/dbeb5a540963.webp",
+      512,
+      512,
+      57066
+    ],
+    "label": "rough23"
+  },
+  "assets/surface-97c9a05acd2c.webp": {
+    "high": [
+      "assets/surface-97c9a05acd2c.webp",
+      1024,
+      1024,
+      204058
+    ],
+    "medium": [
+      "assets/surface-97c9a05acd2c.webp",
+      1024,
+      1024,
+      204058
+    ],
+    "low": [
+      "textures/9f08859b2ef5.webp",
+      512,
+      512,
+      41948
+    ],
+    "label": "rough23N"
+  },
+  "assets/surface-5f2b8b8e4e8b.webp": {
+    "high": [
+      "assets/surface-5f2b8b8e4e8b.webp",
+      1512,
+      1152,
+      21276
+    ],
+    "medium": [
+      "textures/0ec9e190b763.webp",
+      1024,
+      780,
+      10948
+    ],
+    "low": [
+      "textures/cb4615c2c7cd.webp",
+      512,
+      390,
+      5010
+    ],
+    "label": "baseLight23"
+  },
+  "assets/surface-a6ccad5d7177.webp": {
+    "high": [
+      "assets/surface-a6ccad5d7177.webp",
+      4096,
+      3980,
+      1530066
+    ],
+    "medium": [
+      "textures/3d828f9bab78.webp",
+      2048,
+      1990,
+      642148
+    ],
+    "low": [
+      "textures/0e01fa29844a.webp",
+      1024,
+      995,
+      241078
+    ],
+    "label": "buildingLight23"
+  },
+  "assets/surface-6eddc1517685.jpg": {
+    "high": [
+      "assets/surface-6eddc1517685.jpg",
+      2048,
+      1000,
+      1022774
+    ],
+    "medium": [
+      "assets/surface-6eddc1517685.jpg",
+      2048,
+      1000,
+      1022774
+    ],
+    "low": [
+      "textures/cf9f9476203a.webp",
+      1024,
+      500,
+      93990
+    ],
+    "label": "gateArt"
+  },
+  "assets/surface-b9aaf32404cf.jpg": {
+    "high": [
+      "assets/surface-b9aaf32404cf.jpg",
+      1024,
+      500,
+      129321
+    ],
+    "medium": [
+      "assets/surface-b9aaf32404cf.jpg",
+      1024,
+      500,
+      129321
+    ],
+    "low": [
+      "textures/a579ee3458db.webp",
+      512,
+      250,
+      18046
+    ],
+    "label": "gateRelief"
+  },
+  "assets/surface-cf59c18fb32f.webp": {
+    "high": [
+      "assets/surface-cf59c18fb32f.webp",
+      2048,
+      2048,
+      378150
+    ],
+    "medium": [
+      "assets/surface-cf59c18fb32f.webp",
+      2048,
+      2048,
+      378150
+    ],
+    "low": [
+      "textures/d5c04ff10139.webp",
+      1024,
+      1024,
+      123684
+    ],
+    "label": "sakyamuni22"
+  },
+  "assets/surface-9657e57eae86.jpg": {
+    "high": [
+      "assets/surface-9657e57eae86.jpg",
+      1536,
+      1024,
+      983604
+    ],
+    "medium": [
+      "textures/30e5bec6f87b.webp",
+      1024,
+      683,
+      291758
+    ],
+    "low": [
+      "textures/df02d42fbc5d.webp",
+      512,
+      341,
+      64574
+    ],
+    "label": "fresco22"
+  },
+  "assets/surface-4c5784733ec8.png": {
+    "high": [
+      "assets/surface-4c5784733ec8.png",
+      512,
+      512,
+      7474
+    ],
+    "medium": [
+      "assets/surface-4c5784733ec8.png",
+      512,
+      512,
+      7474
+    ],
+    "low": [
+      "assets/surface-4c5784733ec8.png",
+      512,
+      512,
+      7474
+    ],
+    "label": "bakedTile24N"
+  },
+  "assets/surface-f664ba3abc3b.jpg": {
+    "high": [
+      "assets/surface-f664ba3abc3b.jpg",
+      512,
+      512,
+      90825
+    ],
+    "medium": [
+      "assets/surface-f664ba3abc3b.jpg",
+      512,
+      512,
+      90825
+    ],
+    "low": [
+      "assets/surface-f664ba3abc3b.jpg",
+      512,
+      512,
+      90825
+    ],
+    "label": "bakedTile24"
+  },
+  "assets/surface-0a31567d1257.png": {
+    "high": [
+      "assets/surface-0a31567d1257.png",
+      2048,
+      2048,
+      305526
+    ],
+    "medium": [
+      "assets/surface-0a31567d1257.png",
+      2048,
+      2048,
+      305526
+    ],
+    "low": [
+      "textures/75dcba58c503.png",
+      1024,
+      1024,
+      120257
+    ],
+    "label": "field28"
+  },
+  "assets/surface-67641f2c2748.png": {
+    "high": [
+      "assets/surface-67641f2c2748.png",
+      4096,
+      4096,
+      161227
+    ],
+    "medium": [
+      "textures/7ac4c56c354b.png",
+      2048,
+      2048,
+      133931
+    ],
+    "low": [
+      "textures/2dd9887ec2ee.png",
+      1024,
+      1024,
+      62849
+    ],
+    "label": "routes24"
+  },
+  "assets/poplar-b14e2c1fac98.webp": {
+    "high": [
+      "assets/poplar-b14e2c1fac98.webp",
+      768,
+      1536,
+      175790
+    ],
+    "medium": [
+      "textures/960399472763.webp",
+      512,
+      1024,
+      97354
+    ],
+    "low": [
+      "textures/7350ea3a6f9d.webp",
+      256,
+      512,
+      29642
+    ],
+    "label": "poplarBark"
+  },
+  "assets/poplar-ddf43059f484.webp": {
+    "high": [
+      "assets/poplar-ddf43059f484.webp",
+      768,
+      1536,
+      236596
+    ],
+    "medium": [
+      "textures/f9b9e767aa95.webp",
+      512,
+      1024,
+      148608
+    ],
+    "low": [
+      "textures/9097fe0a5a52.webp",
+      256,
+      512,
+      44676
+    ],
+    "label": "poplarBarkN"
+  },
+  "assets/poplar-edcafa2b0a49.webp": {
+    "high": [
+      "assets/poplar-edcafa2b0a49.webp",
+      1536,
+      1536,
+      673892
+    ],
+    "medium": [
+      "textures/246a085b4ad8.webp",
+      1024,
+      1024,
+      402500
+    ],
+    "low": [
+      "textures/65f9518ebd28.webp",
+      512,
+      512,
+      144948
+    ],
+    "label": "poplarLeaf"
+  },
+  "assets/poplar-f3539f5f7ead.webp": {
+    "high": [
+      "assets/poplar-f3539f5f7ead.webp",
+      1024,
+      1024,
+      198332
+    ],
+    "medium": [
+      "assets/poplar-f3539f5f7ead.webp",
+      1024,
+      1024,
+      198332
+    ],
+    "low": [
+      "textures/89e8c9582f0a.webp",
+      512,
+      512,
+      77464
+    ],
+    "label": "poplarMeadow"
+  }
+}

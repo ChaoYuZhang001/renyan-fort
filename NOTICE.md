@@ -6,9 +6,9 @@
 
 | 作品与来源 | 原作者 | 在漫游中的改作 |
 | --- | --- | --- |
-| [Guanyin](https://sketchfab.com/models/4b0410c196c6475ba85d527966ea00b6) | Diana Liu | 按场景需要调整造像比例与设色 |
-| [GuanYu](https://sketchfab.com/models/f8ae0971ad4d4e91a724fc06bd701b08) | Diana Liu | 调整比例和表面材质 |
-| [Gilt bronze statuette of Sakyamuni Buddha](https://sketchfab.com/models/7d0cbc0e0d034e63a02274ab8af70eee) | Di Luo 罗迪 | 改为灰黑铁色，调整比例与底座 |
+| [Guanyin](https://sketchfab.com/3d-models/guanyin-4b0410c196c6475ba85d527966ea00b6) | Diana Liu | 按场景需要调整造像比例与设色 |
+| [GuanYu](https://sketchfab.com/3d-models/guanyu-f8ae0971ad4d4e91a724fc06bd701b08) | Diana Liu | 调整比例和表面材质 |
+| [Gilt bronze statuette of Sakyamuni Buddha](https://sketchfab.com/3d-models/gilt-bronze-statuette-of-sakyamuni-buddha-7d0cbc0e0d034e63a02274ab8af70eee) | Di Luo 罗迪 | 改为灰黑铁色，调整比例与底座 |
 
 ## 建筑与生活材质
 
@@ -25,6 +25,61 @@
 - [stone_pavers](https://polyhaven.com/a/stone_pavers) · Amal Kumar
 - [wood_table_worn](https://polyhaven.com/a/wood_table_worn) · Dimitrios Savva, Rico Cilliers
 - [yellow_plaster](https://polyhaven.com/a/yellow_plaster) · Rob Tuytel
+
+### 纹理文件对照
+
+下表以 [scene.json](docs/scene.json) 中的原图为准，文件位于 [docs/assets](docs/assets/)。中低画质的缩放版本按 [纹理清单](docs/textures/index.json) 追溯到同一原图。模型署名依据 Sketchfab 模型接口提供的作品名、作者、CC BY 4.0 许可与作品地址，材质作者按 Poly Haven 的资源信息核对。
+
+原始制作记录尚缺。为缩小核查范围，将原图与上列公开材质的 1K 漫反射图和 OpenGL 法线图缩至 64 × 64，按 RGB 各通道去均值、除以标准差后比较对应像素。“纹理吻合”表示颜色与法线图各自的最高相关系数均大于 0.7，且指向同一素材。该结果仅说明图案匹配，尚需原始工程确认来源和加工过程。“候选”依据局部相似性、用材及成对贴图的用途列出，均待核。“待核”表示仅能确定场景用途。wood_table_worn 暂无可靠文件对应关系。
+
+| 文件名 | 场景引用 | 用途 | 来源核查 |
+| --- | --- | --- | --- |
+| `poplar-b14e2c1fac98.webp` | `poplarBark` | 杨树树皮 | 待核 |
+| `poplar-ddf43059f484.webp` | `poplarBarkN` | 树皮法线 | 待核 |
+| `poplar-edcafa2b0a49.webp` | `poplarLeaf` | 杨树叶 | 待核 |
+| `poplar-f3539f5f7ead.webp` | `poplarMeadow` | 林下草地 | 待核 |
+| `surface-d1e6644fb742.webp` | `bluecloth` | 蓝布 | 待核 |
+| `surface-76e4ef90f7b1.webp` | `redcloth` | 红布 | 待核 |
+| `surface-f813aae26578.webp` | `striped` | 条纹布 | 待核 |
+| `surface-b8c1a1c172da.jpg` | `reedmat` | 席面 | 待核 |
+| `surface-875a68c1cfbb.jpg` | `ambient` | 环境光 | 待核 |
+| `surface-40a0cba69cde.jpg` | `mist` | 薄雾 | 待核 |
+| `surface-18c9036ed4ee.webp` | `patina` | 旧化表面 | 待核 |
+| `surface-e6e4c46758ea.jpg` | `slab` | 板面 | 待核 |
+| `surface-d2d400be574a.webp` | `flower23` | 花布 | 待核 |
+| `surface-0df00fadf86b.webp` | `gingham23` | 格布 | 待核 |
+| `surface-5f2b8b8e4e8b.webp` | `baseLight23` | 地面光照 | 待核 |
+| `surface-a6ccad5d7177.webp` | `buildingLight23` | 建筑光照 | 待核 |
+| `surface-6eddc1517685.jpg` | `stamp27` | 上东门门额 | 待核 |
+| `surface-b9aaf32404cf.jpg` | `stamp27` | 上东门门额凹凸 | 待核 |
+| `surface-cf59c18fb32f.webp` | `sakyamuni22` | 兴国寺铁佛 | 对应 Di Luo 罗迪的释迦牟尼造像，贴图原始版本待核 |
+| `surface-4c5784733ec8.png` | `bakedTile24N` | 瓦面法线 | 待核 |
+| `surface-f664ba3abc3b.jpg` | `bakedTile24` | 瓦面 | 待核 |
+| `surface-0a31567d1257.png` | `field28` | 田地 | 待核 |
+| `surface-67641f2c2748.png` | `routes24` | 道路 | 待核 |
+| `surface-9657e57eae86.jpg` | `fresco22` | 殿内壁画 | 待核 |
+| `surface-df6c8c36bc02.webp` | `pavers` | 地砖 | 纹理吻合 · stone_pavers |
+| `surface-ae0cc5d4725a.webp` | `paversN` | 地砖法线 | 纹理吻合 · stone_pavers |
+| `surface-99a77065c3c1.webp` | `kiln` | 窑砖 | 候选 · brick_wall_08 |
+| `surface-808a5b6656b2.webp` | `kilnN` | 窑砖法线 | 候选 · brick_wall_08 |
+| `surface-792e1a2de44d.webp` | `earth` | 土面 | 候选 · dirt_floor |
+| `surface-4310f8a1b6a3.webp` | `earthN` | 土面法线 | 候选 · dirt_floor |
+| `surface-aa7fccbf4e2d.webp` | `earthwall` | 土墙 | 候选 · yellow_plaster |
+| `surface-a9d69926c359.webp` | `earthwallN` | 土墙法线 | 候选 · yellow_plaster |
+| `surface-73bb3bd51e30.webp` | `granite` | 石面 | 候选 · rough_plaster_03 |
+| `surface-3fbb04705699.webp` | `graniteN` | 石面法线 | 候选 · rough_plaster_03 |
+| `surface-8429f9b0a713.webp` | `timber` | 木材 | 候选 · rough_wood |
+| `surface-ea6f91b140e6.webp` | `timberN` | 木材法线 | 候选 · rough_wood |
+| `surface-12e0207879e7.webp` | `gravel23` | 碎土地 | 纹理吻合 · brown_mud_dry |
+| `surface-3ca848d26572.webp` | `gravel23N` | 碎土地法线 | 纹理吻合 · brown_mud_dry |
+| `surface-9e48e433a749.webp` | `lime23` | 灰泥 | 候选 · rough_plaster_03、sandstone_cracks |
+| `surface-571ddcba46cb.webp` | `lime23N` | 灰泥法线 | 候选 · rough_plaster_03、sandstone_cracks |
+| `surface-04365fd3faef.webp` | `linen23` | 麻布 | 候选 · rough_linen |
+| `surface-262599421177.webp` | `linen23N` | 麻布法线 | 候选 · rough_linen |
+| `surface-ee83f37eec6f.webp` | `oiled23` | 油木 | 候选 · fine_grained_wood |
+| `surface-78a6e10e2b7b.webp` | `oiled23N` | 油木法线 | 候选 · fine_grained_wood |
+| `surface-e3ff0f0421f6.webp` | `rough23` | 粗木 | 纹理吻合 · rough_wood |
+| `surface-97c9a05acd2c.webp` | `rough23N` | 粗木法线 | 纹理吻合 · rough_wood |
 
 ## 字体与渲染
 

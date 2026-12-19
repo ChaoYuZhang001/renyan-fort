@@ -10,6 +10,7 @@
 !/docs/
 !/scripts/
 !/tests/
+!/.github/
 !/assets/
 **/node_modules/
 **/.env*

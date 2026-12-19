@@ -52,7 +52,11 @@ for(const file of files.filter(f=>/\.(html|css)$/.test(f))){
     if(hash)links.add(hash)
   }
 }
-for(const url of Object.keys(scene.textures))assert.ok(web.includes(url),url)
+const variants=JSON.parse(text('textures/index.json'))
+for(const url of Object.keys(scene.textures)){
+  const key=variants[url].label
+  assert.ok(web.includes(url)||web.includes(key),url)
+}
 for(const file of files.filter(f=>f.endsWith('.webp')))assert.ok(web.includes(file)||text('index.js').includes("'"+file.slice(0,-5)+"'"),file)
 assert.ok(!web.includes('file:///'))
 assert.equal((text('index.html').match(/class="label gate"/g)||[]).length,7)
