@@ -48,6 +48,14 @@ svg:not(.ev-layer) .stair line { stroke: #8a5a12; stroke-width: 4 }
 .ev-layer :is(.ev-current,[data-level]:focus-visible) rect { stroke: #151f1e; stroke-width: 6; stroke-dasharray: 10 4 }
 .ev-layer [data-level="illustration"] line { stroke-dasharray: 6 4 }
 .ev-layer { max-height: 54dvh !important }
+#ev-streets[hidden] { display:none !important }
+svg.ev-layer [data-ev-road="main"] { stroke:#276554 !important; stroke-width:7 !important }
+svg.ev-layer [data-ev-road="lane"] { stroke:#777362 !important; stroke-width:4 !important }
+svg.ev-layer [data-ev-road="inferred"] { stroke:#aa4e2e !important; stroke-width:5 !important; stroke-dasharray:10 7 }
+svg.ev-layer.ev-hide-lanes [data-ev-road="inferred"] { display:none }
+.ev-pending { margin:.82em 0; padding:.62em .87em; border:1px solid #bba987; border-radius:5px }
+.ev-pending summary { cursor:pointer; font-weight:600; font-size:15px }
+.ev-pending p {font-size:14px; line-height:1.7}
 @media(max-width: 365px) {
   .evidence-level { margin-right: .3em; padding-inline: .35em }
 }

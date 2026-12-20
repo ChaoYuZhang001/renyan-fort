@@ -36,12 +36,14 @@ function buildShrineAndTemple() {
               const l = k / 4, e = l + .25;
               tiles.push([ M(u, l), M(v, l), M(v, e), M(u, e) ]);
               under.push([ M(v, l, -.178), M(u, l, -.178), M(u, e, -.178), M(v, e, -.178) ]);
-              fine && beam("head", M(u, l, .019), M(u, e, .019), .105, !1, .86 + .145 * Math.cos(4 * j));
+              const patch = Math.sin(.37*x+.44*t+2.7*f+.041*X+1.37*j);
+              fine && beam("head", M(u, l, .019), M(u, e, .019), .105+.006*patch, !1, .846 + .126*patch + .054*Math.cos(5.2*k+j));
               if (!j) for (const b of sign) beam("head", M(b, l, .067), M(b, e, .067), .206);
             }
             beam("beam", M(u, 0, -.137), M(v, 0, -.137), .182, !0);
             if (fine) {
-              bead("head", ...M(u, 0), .146, .138, .145);
+              const variation=.009*Math.sin(j*13.2+X+t+f);
+              bead("head", ...M(u, 0, variation), .146, .138+variation, .145+variation);
               j % 2 || beam("pine", M(u, 0, -.224), M(u, .45, -.226), .105, !0);
             }
           }
@@ -93,7 +95,10 @@ function buildShrineAndTemple() {
         roof: roof
       });
       for (const f of sign) edge(f * (W / 2 - .211), L / 2, .422, L);
-      for (let i = 0; i < (temple ? L - 5 : 64); i++) for (let k = -1; k <= 1; k++) S("step", 1.1 * k, .001, i + .45, 1.089, .078, .989, 1.4, .78 + .184 * rand());
+      for (let i = 0; i < (temple ? L - 5 : 64); i++) for (let k = -1; k <= 1; k++) {
+        const v=.004*Math.cos(X+1.547*i+1.21*k);
+        S("step", 1.1*k, .001+v, i+.45, 1.087+v, .078, .987-v, 1.4, (k===0?.84:.732)+.184*rand());
+      }
       for (const [j, t] of line.entries()) {
         const front = 0 === j, stage = front && !temple, w = front ? 11.7 : 8.46, d = front ? 6 : 4.1;
         const y = stage ? 7.478 : front ? 4.96 : 4.264;
@@ -415,4 +420,50 @@ function buildShrineAndTemple() {
     }
     seed = save;
   }();
+}
+
+function shrineRepairs43(temple) {
+  const X=temple?-71:307, Z=temple?-29:-18;
+  const rng=random32(14961+X);
+  const {box:B,put:P,beam:L}=frame23(X,0,Z);
+  const wood=temple?"lac24":"post23";
+  for(const t of (temple?[0,25,49]:[0,28,50])) {
+    for (const s of [-1,1]) {
+      // The existing side-on door slabs sit directly behind the front row
+      // of columns. Bind them with ledges, diagonal braces and pivot straps.
+      const x=s*1.705;
+      for(const h of [.38,1.596,2.84]) {
+        B(wood,x,h,-t-1.271,.061,.124,1.69,.81+.19*rng());
+        for (let j=0;j<6;j++)
+          P("bead","iron23",x-.038*s,h,-t-.594-.273*j,.038,.047,.047,.82);
+      }
+      for (let j=0;j<2;j++)
+        L("beam",x,.454+j*1.218,-t-.507,x,1.524+j*1.218,-t-2.032,.071,true,.88);
+      B("iron23",x-.024*s,1.209,-t-1.752,.065,.202,.167,.71);
+      P("hoop","bronze",x-.06*s,1.144,-t-1.752,.193,.24,.164,.79,0,0,Math.PI/2);
+      // Small capstones beside the threshold keep the centre entirely free.
+      B("stone23",s*1.805,.115,-t-.566,.278,.215,.446,.69+.24*rng());
+      for (let j=0;j<7;j++) {
+        P("pebble","stone",s*(1.965+.82*rng()),.013,-t+.387*rng(),.052+.042*rng(),.047,.06,.67+.34*rng(),0,Math.PI*rng());
+      }
+    }
+  }
+  // A deep sill and solid panels below the four lattice bays of the main hall.
+  const w=temple?27:19.2, height=temple?6.894:5.392;
+  const front=temple?71.488:66.133, sill=.246*height;
+  for (const k of [-2,-1,1,2]) {
+    const x=k*w/5, d=w/5-.347;
+    B("raw23",x,sill-.092,-front-1.117,d,.153,.25,.77);
+    B(wood,x,.319,-front-1.135,d,.123,.215,.91);
+    for(let j=0;j<4;j++) {
+      const u=x+d*((j+.5)/4-.5);
+      B(wood,u,sill*.5+.084,-front-1.172,d*.25-.047,sill-.544,.126,.77+.24*rng());
+      B("post23",u,sill*.5+.084,-front-1.104,d*.25-.159,sill-.696,.038,.79+.13*rng());
+    }
+    for(let j=0;j<=4;j++) {
+      const u=x+d*(j/4-.5);
+      B(wood,u,sill*.5+.084,-front-1.081,.068,sill-.49,.067,.78);
+      P("bead","raw23",u,.455,-front-1.038,.028,.029,.021,.85);
+    }
+  }
 }

@@ -12,6 +12,22 @@ function loadNearby(x, z, h) {
   }
 }
 
+// Meter the entrance over its actual depth, so walking across a sill is continuous.
+function metering49(x,z){
+  if(ph>.29||onTower||inPhoto)return 0;
+  const ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
+  let amount=0;
+  const a=Math.abs(x);
+  if(a>3.25 && a<9.94 && z>9.72 && z<17.84)amount=Math.max(amount,ease((a-3.36)/2.27)*ease((9.92-a)/1.6)*ease((z-9.72)/.91)*ease((17.84-z)/.91));
+  if(a>4.37 && a<19.74 && z>17.74 && z<23.97)amount=Math.max(amount,ease((23.97-z)/2.24)*ease((a-4.37)/1.16)*ease((19.74-a)/.88)*ease((z-17.74)/.92));
+  for(const q of homes34.buckets?.get(197*Math.floor(x/10)+Math.floor(z/10))||[]){
+    if(q.special||q.kind==='gate')continue;
+    const [u,v]=local34(q,x,z);
+    amount=Math.max(amount,ease((q.w*.5+.14-Math.abs(u))/.78)*ease((q.d*.5+.81-v)/1.96)*ease((q.d*.5+.16+v)/.78));
+  }
+  return amount;
+}
+
 function paint() {
   loadNearby(px, pz, ph);
   if (cross14 && !inPhoto) {
@@ -41,7 +57,10 @@ function paint() {
         const a = Math.abs(px);
         const fade = clamp((a - 10.6) / 4.2, 0, 1);
         indoorLight.position.set((px > 0 ? 1 : -1) * (6.82 + 11.08 * fade), 2.82, 13.73);
-        indoorLight.intensity = clamp(1.95 * (a - .2), 0, 9.2) * (1 - .32 * fade) * clamp((pz - 8) / 2, 0, 1) * clamp((19 - pz) / 2, 0, 1);
+        // Window light falls in from the open shop front, even when viewed from the lane.
+        const across = clamp((a - .2) / 3.2, 0, 1);
+        indoorLight.position.x = Math.sign(px) * (5.63 + .49 * across + 11.53 * fade);
+        indoorLight.intensity = (4.45 + 7.4 * across) * (1 - .32 * fade) * clamp((pz - 8) / 2, 0, 1) * clamp((19 - pz) / 2, 0, 1) * clamp(a * 2.2,0,1);
       }
     }
   }();
@@ -145,6 +164,12 @@ function paint() {
       return;
     }
   }();
+  const eye49=metering49(px,pz);
+  sky.intensity=phases[timeIndex][8]*(1+eye49*.159);
+  if(indoorLight && eye49>0){
+    indoorLight.intensity*=1+eye49*[.18,.239,.065][timeIndex];
+    indoorLight.color.lerp(sky.color,.275*eye49);
+  }
   poplar35.view(px, pz, ph, wind33.zoom);
   camera.position.set(px, 1.61 + ph + bob + function(x, z) {
     if (!cross14 || onTower || inPhoto || ph > .018) return 0;
@@ -183,16 +208,19 @@ function paint() {
   if (cross14) for (const obj of wscene.children) obj.userData.back16 && obj.position.set(px, 0, pz);
   camera.rotation.set(tilt, -yaw, 0, "YXZ");
   if (cross14) {
+    updateCraft45(camera.position);
     !function() {
       const X = camera.position.x, Z = camera.position.z, Y = camera.position.y, topView = Y > 51;
       const sight = !topView && wscene.fog?.density ? 2.24 / wscene.fog.density : 1200;
+      const zoomBoost = wind33.zoom > 1.005 ? Math.min(5.5, wind33.zoom) : 1;
       for (let j = 0; j < detailSets23.length; j++) {
         const q = detailSets23[j], s = q.b.center;
-        const d = Math.sqrt((X - s.x) ** 2 + (Z - s.z) ** 2 + (Y - s.y) ** 2) - q.b.radius;
-        const zoomBoost = wind33.zoom > 1.005 ? Math.min(5.5, wind33.zoom) : 1;
+        const square = (X-s.x)**2+(Z-s.z)**2+(Y-s.y)**2;
+        const d = q.pack||q.low ? Math.sqrt(square)-q.b.radius : 0;
         if (q.pack) selectSculpture(q, topView ? Infinity : d / zoomBoost);
         const far = q.far * (q.far < 100 && !q.pack ? quality.distance : 1);
-        const visible = topView || d < Math.min(far * zoomBoost, sight);
+        const bound=Math.min(far*zoomBoost,sight)+q.b.radius;
+        const visible = topView ? !(q.item.userData.range49<62 && Y>135) : square<bound*bound;
         q.item.visible !== visible && (q.item.visible = visible);
         if (q.low && visible) {
           const threshold = q.fine * zoomBoost * quality.distance * (q.item.geometry === q.g ? 1.1 : 1);

@@ -11,8 +11,8 @@ window.fortPlan = (() => {
   wall.clearArch = wall.archRadius - playerRadius - .045;
   wall.clearBridge = wall.bridgeRail - wall.bridgePostWidth / 2 - playerRadius;
   wall.clearCrown = wall.crownHalf - playerRadius - .304;
-  wall.traceArch = shape => {
-    const r = wall.archRadius, w = wall.gateHalf;
+  wall.traceArch = (shape, bedding = 0) => {
+    const r = wall.archRadius + bedding, w = wall.gateHalf;
     shape.moveTo(-w, -.07);
     shape.lineTo(-r, -.07);
     shape.lineTo(-r, 2);

@@ -270,9 +270,17 @@ function populate() {
   plantTrees();
   if (cross14) {
     furnishHomes();
+    dressCrossroads();
+    fitStreetDetails();
+    fitGrain43();
+    balanceGrain45();
+    dressLanes43();
     poplar35.footprint(solid);
+    gateTiles49();
+    craft49();
     partition23();
     init33();
+    weatherBuildings();
     const [x,z] = poplar35.centre;
     zones.push({name:"grove", x, z, radius:380, install(images) {
       for (const [key,img] of Object.entries(images)) {

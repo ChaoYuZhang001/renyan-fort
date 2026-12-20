@@ -302,7 +302,7 @@ function draw33(time, still = !1) {
     w.paused || inPhoto || (w.clock += .001 * delta);
     w.t.value = w.clock;
   }(time);
-  if (!w.paused && still && w.animated && time - (w.shadowStamp || 0) > 192) {
+  if (!w.paused && still && w.animated && time - (w.shadowStamp || 0) > (quality.name==="high"?366:616)) {
     renderer.shadowMap.needsUpdate = !0;
     w.shadowStamp = time;
   }

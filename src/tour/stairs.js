@@ -8,6 +8,27 @@ const footY = cross14 ? 4.012 : 6.99;
 
 const phases = [ [ "晨光", 49, 30, 31, 16766368, 4.48, 15523791, 12423794, 1.94, 15654091, .0095, [ .29, .46, .67 ], [ 1, .755, .49 ] ], [ "午后", -57, 49, 40, 16770493, 4.28, 13361147, 11902081, 1.87, 15785926, .00685, [ .152, .334, .57 ], [ .98, .816, .619 ] ], [ "斜阳", -54, 13, 53, 16755050, 5.98, 11913454, 12355698, 1.39, 15578508, .0091, [ .201, .266, .432 ], [ 1, .535, .268 ] ] ];
 
+// Late October, local solar time. World X faces east and +Z faces south.
+const latitude49=37.26*Math.PI/180;
+const hours49=[8,13+40/60,16.5];
+const declination49=-12*Math.PI/180;
+for(const [i,t]of hours49.entries()){
+  const ha=(t-12)*Math.PI/12;
+  const p=phases[i];
+  const sd=Math.sin(declination49),cd=Math.cos(declination49),sl=Math.sin(latitude49),cl=Math.cos(latitude49);
+  p[1]=-82*cd*Math.sin(ha);
+  p[2]=82*(sl*sd+cl*cd*Math.cos(ha));
+  p[3]=82*(sl*cd*Math.cos(ha)-cl*sd);
+  p[5]=[4.08,4.48,4.51][i];
+  // In the unshadowed mobile setting retain warm return light on south facades.
+  p[8]=[1.72,1.87,quality.name==="low"?1.835:1.54][i];
+  if(i===2){
+    p[5]=quality.name==="low"?5.86:5.12;
+    p[6]=0xd4d5df;
+    p[7]=0xf1ba85;
+  }
+  p[10]=[.0068,.0059,.00754][i];
+}
 function daylight(n) {
   timeIndex = n;
   let [title, x, y, z, warm, intensity, c, g, fill, fog, density, zen, horizon] = phases[n];

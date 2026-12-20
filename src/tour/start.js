@@ -30,7 +30,7 @@ window.ready = !1;
       b.className = "dark22";
       card.append(b);
     }
-    for (let [k, i] of [ [ "正街", 117 ], [ "西院门楼", 20 ], [ "粮杂铺", 30 ], [ "布铺", 35 ], [ "炕房", 17 ], [ "灶房", 19 ] ]) {
+    for (let [k, i] of [ [ "市楼（寺楼）", 117 ], [ "粮杂铺", 30 ], [ "布铺", 35 ], [ "东院", 16 ], [ "西院", 21 ], [ "西院门楼", 20 ], [ "炕房", 17 ], [ "灶房", 19 ] ]) {
       const b = document.createElement("button");
       b.textContent = k;
       b.onclick = () => jumpTo(i);
@@ -240,6 +240,7 @@ window.ready = !1;
     if (window.ready) paint();
   };
   if (window.fortData.lost) await new Promise(resolve => view.addEventListener("webglcontextrestored", resolve, {once:true}));
+  installRegistry43();
   gotoPublic();
   paint();
   spot();

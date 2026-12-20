@@ -89,8 +89,14 @@ function roof23(x, z, R, E, front, back, width, ang, style, asym = 0) {
         const u = (j - .5 * (n - 1)) * w;
         const y = h + .057 + (gate ? .047 : .023) * Math.pow(Math.abs(u) / half, 7) * (i + 1) / courses + .0047 * chance23();
         const off = .004 * chance23(), tint = .788 + .337 * chance23();
-        put("tile23", "pan23", u, y, d + off, w / .18, gate ? .9 : 1, len / .3, tint, pitch);
-        i === courses - 1 && put("eave23", "rim23", u, y, d + off, w / .18, gate ? .9 : 1, len / .3, tint, pitch);
+        const local = (shop || house || gate) && Math.abs(x)<21 && z>8 && z<32;
+        const lay = local ? Math.sin(1.94*j + .61*i + x*5.1) : 0;
+        const dip = local ? (1-Math.pow(u/half,2)) * (.018+.011*Math.cos(1.5*u+x)) : 0;
+        const fixed = local && Math.abs(u+Math.sin(z*2.8)*half*.6)<.45 && i>courses*.65;
+        const set = y-dip+.007*lay, shift = d+off+lay*.013;
+        const colour = tint*(fixed?1.32:1+.13*lay);
+        put("tile23", "pan23", u, set, shift, w / .18, gate ? .9 : 1, len / .3, colour, pitch+.009*lay);
+        i === courses - 1 && put("eave23", "rim23", u, set, shift, w / .18, gate ? .9 : 1, len / .3, colour, pitch+.009*lay);
       }
       for (let side of [ -1, 1 ]) {
         const u = side * (width / 2 - (gate ? .044 : house ? .132 : .098));
@@ -131,7 +137,10 @@ function roof23(x, z, R, E, front, back, width, ang, style, asym = 0) {
   }
   const count = Math.round(width / .346), step = width / count;
   stage.box("head", 0, R + .122, 0, width + .008, .198, .268, 1.08);
-  for (let i = 0; i < count; i++) stage.put("ridge23", "rim23", step * (i + .5 - count / 2), R + .16, 0, step / .349, gate ? .76 : 1, gate ? .75 : 1, .71 + .29 * chance23());
+  for (let i = 0; i < count; i++) {
+    const sag = (house || shop) ? .037*Math.sin(Math.PI*(i+.5)/count)+.006*Math.cos(i*4.18) : 0;
+    stage.put("ridge23", "rim23", step * (i + .5 - count / 2), R + .16-sag, 0, step / .349, gate ? .76 : 1, gate ? .75 : 1, .71 + .29 * chance23());
+  }
   for (let side of [ -1, 1 ]) stage.put("hawk23", "rim23", side * (.5 * width - .168), R + (gate ? .309 : .366), 0, .69, gate ? .59 : .76, gate ? .8 : 1, 1.04, 0, 1 === side ? 0 : Math.PI);
 }
 

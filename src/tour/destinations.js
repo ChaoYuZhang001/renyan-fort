@@ -58,10 +58,10 @@ function travel24() {
   editions28.id = "editions28";
   const b28 = name => el(editions28, "h4", name);
   const note28 = s => el(editions28, "small", s);
-  b28("市楼 · 紫薇楼");
+  b28("市楼（寺楼）");
   go(editions28, "四街交会", 51);
   go(editions28, "顶层洪钟", 76);
-  note28("又称北极楼。民国九年集资建成。当前楼基宽 " + 2 * cityHalf28 + " 米，高约 4 米。");
+  note28("市楼与寺楼是同一座楼，另称紫薇楼、北极楼。民国九年集资建成。当前楼基宽 " + 2 * cityHalf28 + " 米，高约 4 米。");
   !function(entry, go, tour, el, parent) {
     const st = document.createElement("style");
     st.textContent = "#more:not(.climbing34) .room34{display:none!important}#more.climbing34 > :not(.room34):not(#upstairs):not(#sunTime){display:none!important} #status34{font-size:12px;letter-spacing:.09em;padding:0 9px;color:#edce95}#more.climbing34 #upstairs{background:#eee4c9;color:#392613}#more.climbing34 button:disabled{display:none}#more.climbing34 button[hidden]{display:none!important} #j34 small{line-height:1.65} @media(max-width:630px){#more.climbing34 #sunTime{display:none}#status34{font-size:11px;padding:0 4px}}";

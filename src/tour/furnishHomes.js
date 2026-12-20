@@ -1,3 +1,12 @@
+function householdProfile(roll, rich, role) {
+  const trades = ["grain", "cloth", "wood", "field", "pots", "field", "grain"];
+  return {
+    age: Math.floor(roll / 179) % 3,
+    means: rich ? 2 : Math.floor(roll / 73) % 2,
+    trade: role || trades[Math.floor(roll / 31) % trades.length]
+  };
+}
+
 function furnishHomes() {
   !function() {
     const A = homes34.all = homes34.all.filter(q => "street" !== q.kind || oriented14.includes(q.ob));
@@ -73,7 +82,8 @@ function furnishHomes() {
         buckets.get(k).push(q);
       }
       const {x: x, z: z, w: w, d: d, h: h, a: a, c: c, s: s, mat: mat, wood: wood, kind: kind, u: u, W: W, roll: roll} = q;
-      const e = .5 * d, half = .5 * w, t = .278, wing = "wing" === kind, row = "street" === kind, tone = .81 + roll % 11 / 11 * .18, A = W / 2;
+      const profile = homes34.gates[q.plot]?.profile || householdProfile(roll, false);
+      const e = .5 * d, half = .5 * w, t = .278, wing = "wing" === kind, row = "street" === kind, tone = (.81 + roll % 11 / 11 * .18) * (1.08 - .09 * profile.age), A = W / 2;
       const top = Math.min(h - .33, wing ? 2.16 : 2.36), B = (m, l, y, v, L, H, D, col = 1, r = 0) => {
         L < .003 || H < .003 || D < .003 || cube(m, x + c * l + s * v, y, z + c * v - s * l, L, H, D, a + r, 0, col);
       };
@@ -82,9 +92,10 @@ function furnishHomes() {
         const [X, Z] = rel34(q, l, v);
         oriented14.push([ X, Z, c, s, .5 * L + pad, .5 * D + pad ]);
       };
+      const plinth=wing?.51:homes34.gates[q.plot]?.design?.plinth??.676;
       const brick = (l, v, L, D, face = !1) => {
         if (L <= .003 || D <= .003) return;
-        const high = wing ? .51 : .676;
+        const high = plinth;
         B(mat, l, (h + high) / 2, v, L, h - high, D, 1.09 * tone);
         B("old", l, .5 * high, v, L + .011, high, D + .019, .95 * tone);
         wing || B("step", l, high + .025, v, L + .034, .066, D + .042, .89);
@@ -98,15 +109,32 @@ function furnishHomes() {
       const count = Math.max(2, Math.round(w / 1.51));
       for (let j = 0; j < count; j++) B(wood, (j + .5 - .5 * count) * w / count, h - .144, 0, .112, .135, d + .29, .84);
       const doorL = u - A, doorR = u + A;
+      if(!row && homes34.gates[q.plot]){
+        const g=homes34.gates[q.plot];
+        const [dx,dz]=rel34(q,u,e);
+        (g.roomDoors??=[]).push({x:(dx-g.X)*g.s,z:(dz-g.Z)*g.s,kind});
+      }
       B(mat, u, .5 * (h + top), e - .5 * t, W, h - top, t, tone);
-      const W1 = Math.min(wing ? 1.43 : 2.67, .206 * w), H = wing ? 1.041 : 1.29;
-      const J = wing ? .918 : .934;
+      const site=homes34.gates[q.plot];
+      if(!row&&site?.design){
+        q.facade=elevations48(q,site);
+        if(!wing)site.facade=q.facade;
+        carpentry48(q,site,B,lock);
+      }
       for (let g of [ -1, 1 ]) {
-        const start = g < 0 ? -half : doorR, stop = g < 0 ? doorL : half, L = stop - start, M = .5 * (stop + start);
-        if (L < 1.48) brick(M, e - t / 2, L, t); else {
-          const span = Math.min(W1, L - .61);
-          for (let k of [ -1, 1 ]) brick(M + k * (span + L) / 4, e - t / 2, .5 * (L - span), t);
-          B("old", M, .5 * J, e - .5 * t, span, J, t, tone);
+        const start = g < 0 ? -half : doorR, stop = g < 0 ? doorL : half, L = stop - start;
+        const openings=q.facade?q.facade.windows.filter(o=>o.sign===g):
+          L<1.48?[]:[{x:(stop+start)*.5,span:Math.min(wing?1.43:2.67,.206*w,L-.61),sill:wing?.918:.934,height:wing?1.041:1.29}];
+        let leftEnd=start;
+        for(const {x:M,span,sill:J,height:H} of openings){
+          const rightEnd=M-.5*span;
+          brick(.5*(leftEnd+rightEnd),e-t/2,rightEnd-leftEnd,t);
+          leftEnd=M+.5*span;
+          if(q.facade&&!wing){
+            B("old",M,.5*plinth,e-.5*t,span,plinth,t+.019,.949*tone);
+            B(mat,M,.5*(J+plinth),e-.5*t,span,J-plinth,t,tone);
+            B("step",M,plinth+.025,e-.5*t,span,.066,t+.042,.89);
+          }else B("old", M, .5 * J, e - .5 * t, span, J, t, tone);
           B(mat, M, .5 * (J + H + h), e - .5 * t, span, h - J - H, t, tone);
           B("step", M, J - .014, e - .114, span + .164, .116, .444, .902);
           B(wood, M, J + H - .02, e - .082, span + .102, .108, .244, .937);
@@ -116,10 +144,26 @@ function furnishHomes() {
             B(wood, M + r * (span - .092) * .5, J + .5 * H, e - .062, .086, H, .156, .92);
             (!jj || r < 0) && B("pale", M + r * span * .247, J + .5 * H, e - .074, .478 * span, H - .091, .022, .655 + roll % 4 * .046);
           }
-          const N = wing ? 6 : 10;
+          const N = q.facade?Math.max(4,2*Math.round(span/(.51-.062*profile.means))):(wing ? 4 : 8) + 2 * profile.means;
           for (let i = 1; i < N; i++) B(i % 3 ? wood : "beam", M + span * (i / N - .5), J + H / 2, e - .066, i === N / 2 ? .067 : .033, H - .067, .118, .91);
-          for (let y of [ .115, .257, .772, .881 ]) B(wood, M, J + H * y, e - .069, span - .093, .035, .122, .916);
+          const rails = [[.18,.82],[.115,.257,.772,.881],[.089,.208,.5,.792,.911]];
+          for (let y of rails[profile.means]) B(wood, M, J + H * y, e - .069, span - .093, .035, .122, .916);
+          if(!row&&!wing){
+            // Glazing bars, removable shutter stops and a shallow lintel cap.
+            B(wood,M,J+H+.064,e+.032,span+.221,.072,.195,.827);
+            B("post23",M,J-.004,e+.025,span+.085,.047,.094,.737);
+            if(roll%4===1||profile.means===2){
+              const rail=J+H*.7;
+              B(wood,M,rail,e+.003,span-.082,.045,.093,.918);
+              for(let j=0;j<N;j++){
+                const x=M+span*((j+.5)/N-.5);
+                B(wood,x,(rail+J+H-.045)*.5,e+.015,.022,H*.30-.042,.043,.906);
+              }
+            }
+          }
+          if (profile.age === 2 && g === 1) B("pale", M - span * .243, J + H * .3, e - .056, span * .19, .245, .006, .96);
         }
+        brick(.5*(leftEnd+stop),e-t/2,stop-leftEnd,t);
         const label = u + g * (A - .044), face = e - .065;
         B("step", label, .167, face, .22, .35, .397);
         B(wood, label, .51 * top, face, .125, top, .195, .94);
@@ -127,7 +171,10 @@ function furnishHomes() {
         const place = u + g * (A - .145);
         lock(place, v0, .08, ov, .147);
         doors34.flag = [ q, g ];
-        for (let j = 0; j < 4; j++) B(j % 2 ? "boards" : wood, place, top / 2 + .083, v0 + ov * ((j + .5) / 4 - .5), .074, top - .23, .247 * ov, tone * (1 - j % 3 * .07));
+        for (let j = 0; j < 4; j++) {
+          const replaced = profile.age === 2 && g === 1 && j === roll % 4;
+          B(replaced ? "raw23" : j % 2 ? "boards" : wood, place, top / 2 + .083, v0 + ov * ((j + .5) / 4 - .5), .074, top - .23, .247 * ov, replaced ? 1.19 : tone * (1 - j % 3 * .07));
+        }
         for (let hi of [ .336, .48 * top, top - .302 ]) {
           B("beam", place, hi, v0, .091, .086, ov, .95);
           B("iron", place - .056 * g, hi, v0 + .36 * ov, .026, .058, .252 * ov);
@@ -139,6 +186,19 @@ function furnishHomes() {
         doors34.flag = null;
       }
       B("beam", u, top + .024, e - .025, W + .293, .167, .256, .941);
+      if(!row&&!wing){
+        const meet=Math.min(.48,h-top-.28);
+        if(meet>.16){
+          B("boards",u,top+.116+.5*meet,e+.012,W-.092,meet,.043,.594);
+          for(const side of [-1,1]){
+            B(wood,u+side*(A-.035),top+.118+.5*meet,e+.054,.096,meet+.024,.108,.942);
+            B("raw23",u+side*W*.263,top+.008,e+.128,.089,.096,.176,.776);
+          }
+          const lights=profile.means===2?12:8;
+          for(let i=1;i<lights;i++)B(wood,u+W*(i/lights-.5),top+.115+.5*meet,e+.057,.036,meet,.063,.901);
+          B("post23",u,top+.138+meet,e+.056,W+.211,.083,.143,.883);
+        }
+      }
       B(wood, u, .122, e - .072, W - .112, .09, .157, .92);
       B("step", u, .035, e + .18, W + .33, .114, .445, .84);
       wing || B("step", u, .02, e + .542, W + .171, .088, .318, .92);
@@ -177,7 +237,20 @@ function furnishHomes() {
         B("old", where, .25, back, .165, .318, .186);
       }
       if (wing) {
-        for (let n = 0; n < 2; n++) roll % 3 != 1 ? furnish("jar24", n ? "kilnRed23" : "kilnBlack23", bx + .791 * (.5 - n), .574, bv + .28, .421, .54 - .14 * n, .435, .861) : furnish("fold23", n ? accent : "cream24", bx, .571 + .114 * n, bv + .281, .959, .115, .368, .87, .095 * n);
+        // Reuse the existing bench and collision envelope for each household.
+        if (profile.trade === "cloth") {
+          for (let i = 0; i <= profile.means + 1; i++) furnish("fold23", i % 2 ? accent : "cream24", bx, .571 + .108 * i, bv + .281, .959 - .021 * i, .112, .368, .87, .034 * i);
+        } else if (profile.trade === "wood") {
+          for (let i = 0; i < 3; i++) B(i ? "boards" : wood, bx - .038 * i, .61 + .076 * i, bv + .267, 1.62 - .154 * i, .076, .324, 1 - .067 * i, .029 * i);
+        } else if (profile.trade === "grain") {
+          for (const side of [-1,1]) {
+            const u = bx + .414 * side;
+            furnish("bag23", "grainHemp23", u, .574, bv + .267, .49, side < 0 ? .57 : .47, .426, .96, .131 * side);
+            furnish("cord23", "string23", u, .574, bv + .267, .49, side < 0 ? .57 : .47, .426, .96, .131 * side);
+          }
+        } else {
+          for (let i = 0; i < (profile.trade === "pots" ? 3 : 2); i++) furnish("jar24", i % 2 ? "kilnRed23" : "kilnBlack23", bx + .54 * (i - (profile.trade === "pots" ? 1 : .5)), .574, bv + .28, .421, .54 - .09 * i, .435, .861);
+        }
         if (half > 2.28) {
           const cx = -side * (half - 1.044);
           B(wood, cx, .311, back + .311, 1.216, .447, .56, .792);
@@ -219,10 +292,10 @@ function furnishHomes() {
           }
         }
       }
-      if (!wing && w > 12.38 && Math.abs(u) < .18 * w) {
-        const cross = Math.min(3.07, half - 3.769), mid = .043, halfway = .795;
+      if (!wing && (w > 12.38 || q.facade&&w>9.23) && Math.abs(u) < .18 * w) {
+        const cross = q.facade ? q.facade.center*.5 : Math.min(3.07, half - 3.769), mid = .043, halfway = .795;
         for (let k of [ -1, 1 ]) {
-          const where = k * cross;
+          const where = k * cross + (q.facade?u:0);
           if (!(Math.abs(where - u) < 1.321)) {
             for (let f of [ -1, 1 ]) {
               let vl = f > 0 ? mid + halfway : .288 - e, vr = f > 0 ? e - .311 : mid - halfway;
@@ -289,6 +362,7 @@ function furnishHomes() {
           id: 1e4 + g.id,
           plot: g.id,
           kind: "gate",
+          ajar: g.role ? [0,0] : [(g.roll%13)*.0061,((g.roll>>>4)%17)*.0054],
           x: g.x,
           z: g.z,
           a: 1 === g.s ? 0 : Math.PI,
@@ -313,16 +387,26 @@ function furnishHomes() {
           cube(m, x, y, z, w, h, d, q.a, 0, t);
         };
         const p = q.W / 2 - .145, L = p - .004, frame = q.wood;
+        const {means, age} = g.profile;
+        // Keep the two leaves at their original width and rotation centres.
+        const boards = means === 2 ? 4 : means === 1 ? 5 : 6;
+        const strap = [.091,.108,.147][means];
+        const fixed = g.roll % 2 ? 1 : -1;
         B("boards", 0, .127, -.04, q.W - .115, .102, .19, .841);
         for (const k of [ -1, 1 ]) {
           B(frame, k * (p + .042), 1.212, -.055, .085, 2.308, .159, .891);
           B("step", k * (p + .097), .258, .167, .152, .302, .243, .832);
           const pivot = k * p;
           doors34.flag = [ q, k ];
-          const tint = .751 + (g.roll + 11 * k) % 8 * .023;
-          for (let i = 0; i < 5; i++) B(i % 2 ? "boards" : frame, pivot, 1.236, -.063 - (i + .5) * L / 5, .072, 2.207, L / 5 - .0027, tint + i % 3 * .02);
+          const tint = (.751 + (g.roll + 11 * k) % 8 * .023) * (1.097 - .117 * age);
+          for (let i = 0; i < boards; i++) {
+            const patch = age === 2 && k === fixed && i === g.roll % boards;
+            B(patch ? "raw23" : i % 2 ? "boards" : frame, pivot, 1.236, -.063 - (i + .5) * L / boards,
+              patch ? .081 : .072, 2.207, L / boards - .0027 - age * .0012, patch ? 1.14 : tint + i % 3 * .02);
+          }
+          if (age === 2 && k === fixed) B("iron", pivot - .042 * k, .247, -.063 - L / 2, .017, .108, L - .035, .57);
           for (let y of [ .361, 1.137, 2.116 ]) {
-            B("beam", pivot + .059 * k, y, -.063 - L / 2, .077, .124, L - .013, .93);
+            B("beam", pivot + .059 * k, y, -.063 - L / 2, .077, strap, L - .013, .93);
             B("iron", pivot - .043 * k, y, -.092 - .22 * L, .015, .065, .51 * L, .726);
             for (let w of [ .06, .37, .85 ]) B("iron", pivot - .055 * k, y, -.063 - L * w, .027, .027, .031, .76);
           }
@@ -342,6 +426,7 @@ function furnishHomes() {
     doors34.furnishing = !0;
     finish();
     doors34.furnishing = !1;
+    for(const pair of doors34.all.values())if(pair.q.ajar)rotate34(pair,0);
     for (const obj of G.children.slice(born)) {
       obj.userData.rooms34 = !0;
       metric34(obj);

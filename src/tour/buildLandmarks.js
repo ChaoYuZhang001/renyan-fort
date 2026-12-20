@@ -1,4 +1,6 @@
 function buildLandmarks() {
+  // Fit to the actual door frames and ground planes, never to map markers.
+  const outerFrames43 = [];
   !function() {
     const saved = seed;
     seed = 170901;
@@ -48,7 +50,8 @@ function buildLandmarks() {
             k % 2 == 0 && j < 2 && beam("pine", P(t, a, -.177), P(t, c, -.177), .119, !0);
           }
           for (let [m, off, radius] of [ [ "bar", -.151, .083 ], [ "lac", -.087, .118 ], [ "head", -.009, .054 ] ]) beam(m, P(t, 0, off), P(r, 0, off), radius, !0);
-          bead("head", ...P(t, 0, .02), .139);
+          const fired = .008 * Math.sin(11.3*k + z + 2*s);
+          bead("head", ...P(t, 0, .02 + fired), .139, .139 + fired, .147 + fired);
         }
         for (let side of [ -1, 1 ]) for (let j = 0; j < 6; j++) beam("head", P(side, j / 6, .093), P(side, (j + 1) / 6, .093), .179);
       }
@@ -303,6 +306,7 @@ function buildLandmarks() {
       const front = 2 === index ? 19.85 : 29.7, back = depth + 4.86, R = .5 * width, r = .5 * hall;
       const half = 1 === style ? 2.4 : 3.09, face = depth - half, gallery = face - 1.14;
       const E = 1 === style ? 1.54 : 1.82, lintel = 1 === style ? 2.76 : 3.04;
+      outerFrames43.push({origin:Q(0,front),a,E,lintel,wood,index});
       const rib = 2 === style ? "bronze" : "head";
       const court = (front + back) / 2;
       slab("step", 0, .015, court, width + .65, .056, back - front + .41, .81);
@@ -487,4 +491,87 @@ function buildLandmarks() {
   }();
   altars25();
   finish();
+  // Keep details grouped by site for frustum culling and leave the original
+  // meshes, ambient light attributes and all collision data intact.
+  for (const [index,g] of gates18.entries()) {
+    gateJoinery43(g,index);
+    finish();
+  }
+  for (const site of outerFrames43) {
+    fitOuterDoor43(site);
+    finish();
+  }
+  schoolDesk43();
+  finish();
+  for (const temple of [true,false]) {
+    shrineRepairs43(temple);
+    finish();
+  }
+}
+
+function fitOuterDoor43({origin:[x,z],a,E,lintel,wood,index}) {
+  const {box:B,put:P,beam:L}=frame23(x,0,z,a);
+  const rng=random32(96522+index*22);
+  for(const s of [-1,1]) {
+    // The original leaves turn inward. Split their visible inner faces
+    // into old boards with a recessed seam and a single locking staple.
+    for(let j=0;j<6;j++) {
+      const v=.23675+.2125*j;
+      B(wood,s*(E-.102),1.294,v,.016,2.49,.207,.64+.37*rng());
+      for(const h of [.341,1.79,2.23])
+        P("bead","iron23",s*(E-.143),h,v,.036,.041,.041,.85);
+    }
+    B("iron23",s*(E-.114),1.123,1.215,.028,.257,.137,.81);
+    L("iron23",s*(E-.122),1.15,1.215,s*(E-.186),1.15,1.215,.044,false);
+    P("hoop","iron23",s*(E-.174),1.084,1.215,.147,.242,.152,.87,0,0,Math.PI/2);
+    // Rest the overhanging lintel on short projecting knee braces.
+    L(wood,s*E,lintel-.59,0,s*(E-.565),lintel-.13,0,.103);
+    B("post23",s*E,lintel-.073,-.277,.188,.101,.096,.89);
+    P("bead","walnut",s*E,lintel-.073,-.333,.061,.067,.026,.72);
+    B("stone23",s*E,.074,-.199,.52,.103,.313,.72+.2*rng());
+    for(let j=0;j<9;j++) {
+      const u=(E+.45+1.39*rng())*s,v=-.29-.211*rng();
+      P("pebble","step",u,.006,v,.047+.064*rng(),.028,.075,.57+.25*rng(),0,4*rng());
+    }
+  }
+}
+
+// Everyday objects are an interpretation of the recorded school use.
+// Do not add an invented inscription, student name or date to the books.
+function schoolDesk43() {
+  const {box:B,put:P,beam:L}=frame23(50,0,-526.78);
+  const y=1.0135;
+  // Thread-bound open book. Lift the gutter slightly and curl the outer edges.
+  for(const s of [-1,1]) {
+    B("iron23",s*.121-.167,y+.003,.016,.245,.006,.322,.81);
+    B("paper",s*.12-.167,y+.014,.016,.237,.017,.309,.73);
+    patch23("paper",18,8,(u,v)=>{
+      const t=s>0?u:1-u, x=50-.167+s*(.001+.237*t);
+      const lift=.011*Math.sin(Math.PI*t)+.004*t*t*Math.sin(1+v*4);
+      return [x,y+.027+lift,-526.918+.308*v,u,v,.86+.099*t];
+    });
+  }
+  for (let j=0;j<4;j++)
+    L("string23",-.185,y+.03,-.097+.075*j,-.15,y+.03,-.097+.075*j,.003,false);
+  B("ash23",.34,y+.011,.012,.066,.026,.152,.87);
+  for (let j=0;j<2;j++) {
+    const z=-.03+.064*j;
+    L("raw23",.213,y+.012,z,.49,y+.057,z+.021,.012,false,1.14);
+    L("iron23",.47,y+.054,z+.019,.49,y+.057,z+.021,.015,false);
+    P("bead","walnut",.508,y+.06,z+.021,.048,.014,.013,.71,0,0,.165);
+  }
+  P("bar","iron23",.615,y+.019,-.053,.151,.038,.151,.76);
+  P("bar","blackpot",.615,y+.039,-.053,.096,.004,.096,.69);
+  for(const sign of [-1,1]) for(const i of [0,1]) {
+    const x=1.172*sign+.163,z=1.045+1.068*i;
+    for(let k=0;k<4;k++) {
+      const v=z-.099+.064*k;
+      L("string23",x+.083,.874,v,x+.116,.874,v,.004,false,.95);
+      L("string23",x+.116,.874,v,x+.116,.826,v,.004,false,.95);
+    }
+    // A worn foot rail and visible end pegs below each pupil's bench.
+    L("raw23",x-.604,.18,z+.557,x+.306,.18,z+.557,.036,true,.72);
+    for (const s of [-1,1])
+      P("bead","walnut",x-.163+s*.445,.382,z+.6,.029,.031,.025,.79);
+  }
 }

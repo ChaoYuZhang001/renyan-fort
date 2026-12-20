@@ -3,6 +3,7 @@
   const api = window.fortEvidence
   if (!api) return
   const {levels, sources, records} = api
+  const inferred = new Set(api.streets.filter(s => s.level === 'inferred').map(s => s.k))
   const byId = new Map(records.map(item => [item.id, item]))
   const walk = !!document.getElementById('map18')
   const map = document.getElementById(walk ? 'map18' : 'overview')
@@ -47,7 +48,13 @@
       else mapPane.showModal()
     }
     layer(true)
-    const marker = map.querySelector('[data-evidence="'+select.value+'"]')
+    let marker = map.querySelector('[data-evidence="'+select.value+'"]')
+    if (!marker) {
+      const current=byId.get(select.value)
+      extraMarker({...current,extra:{label:current.name,dx:current.x>0?-94:94,dz:current.z>180?-38:38}})
+      marker=map.querySelector('[data-evidence="'+select.value+'"]')
+      highlight()
+    }
     marker?.focus({preventScroll:true})
     marker?.scrollIntoView({block:'nearest'})
   })
@@ -66,7 +73,7 @@
     const r = pane.getBoundingClientRect()
     if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) pane.close()
   })
-  function open(id = 'poplars') {
+  function open(id = 'street') {
     const item = byId.get(id)
     if (!item) return false
     select.value = id
@@ -87,7 +94,7 @@
       get(dl,'dd',value)
     }
     get(detail,'p','坐标以市楼为原点，向东为 X 正向，向南为 Z 正向。仅供场景定位，不能用于测绘。','ev-note')
-    get(detail,'h3','出处与页码')
+    get(detail,'h3','出处与查找线索')
     const list = get(detail,'ol')
     for (const id of citations) {
       const source = sources[id]
@@ -110,6 +117,7 @@
   const bar = get(mapPane,'div','','evidence-tools')
   map.before(bar)
   const toggle = button(bar,'依据图层',() => layer(!enabled))
+  select.value='street'
   toggle.id = 'evidence-toggle'
   toggle.setAttribute('aria-pressed','false')
   button(bar,'查阅账本',() => open(select.value))
@@ -117,10 +125,27 @@
   map.before(key)
   key.hidden = true
   for (const level of Object.keys(levels)) badge(key,level)
-  get(key,'p','点地名看依据。颜色只标首条判断，原文可查也不能证明图中位置。')
+  get(key,'p','点地名看依据。颜色只标首条判断，文字记载不能证明精确位置。')
+  const switcher=button(bar,'隐藏推演巷道',()=>{
+    const hide=map.classList.toggle('ev-hide-lanes')
+    switcher.textContent=hide?'显示推演巷道':'隐藏推演巷道'
+    switcher.setAttribute('aria-pressed',String(hide))
+  })
+  switcher.hidden=true
+  switcher.id='ev-streets'
+  get(key,'p','深绿为八条主街，细实线为有图示线索的巷道，赭色虚线为八段推演巷道。线位和宽度均为估计。','ev-legend')
   const shortcut = get(about,'div','','evidence-tools')
   about.querySelector('h2').after(shortcut)
   button(shortcut,'查看复原依据与待核事项',() => open(select.value))
+  const wait=get(about,'details','','ev-pending')
+  get(wait,'summary','尚未定位的旧名与建筑')
+  get(wait,'p','这些记录可能重名或重合。地图暂不为它们指定坐标。')
+  for(const [name,why,source] of api.pending){
+    const line=get(wait,'p')
+    get(line,'strong',name)
+    line.append('　'+why+' ')
+    if(sources[source].url)Object.assign(get(line,'a','查出处'),{href:sources[source].url,target:'_blank',rel:'noopener noreferrer'})
+  }
 
   let enabled = false
   const original = new WeakMap()
@@ -157,13 +182,19 @@
     const g = svg(map,'g',{class:'label ev-extra',role:'button',tabindex:0,transform:'translate('+item.x+' '+item.z+')'})
     svg(g,'line',{x2:dx,y2:dz})
     svg(g,'circle',{r:8})
-    svg(g,'rect',{x:dx-39,y:dz-22,width:78,height:44,rx:6})
+    const half=12+label.length*14
+    svg(g,'rect',{x:dx-half,y:dz-22,width:2*half,height:44,rx:6})
     svg(g,'text',{x:dx,y:dz+10}).textContent = label
     mark(g,item)
   }
   function paint() {
     if (!enabled) return
     const seen = new Set()
+    const paths=map.querySelectorAll('polyline.mainStreet,polyline.smallStreet')
+    paths.forEach((node,i)=>{
+      const item=api.streets[i]
+      if(item)node.dataset.evRoad=inferred.has(item.k)?'inferred':item.level
+    })
     for (const label of map.querySelectorAll('.label:not(.ev-extra)')) {
       const item = identify(label)
       if (!item) continue
@@ -182,11 +213,16 @@
     toggle.setAttribute('aria-pressed',String(enabled))
     toggle.textContent = enabled ? '返回导览图' : '依据图层'
     key.hidden = !enabled
+    switcher.hidden = !enabled
     instructions.hidden = enabled
     if (!walk) intro.hidden = enabled
     map.classList.toggle('ev-layer',enabled)
     if (enabled) paint()
     else {
+      map.classList.remove('ev-hide-lanes')
+      switcher.setAttribute('aria-pressed','false')
+      switcher.textContent='隐藏推演巷道'
+      for(const node of map.querySelectorAll('[data-ev-road]'))delete node.dataset.evRoad
       for (const node of map.querySelectorAll('.ev-extra')) node.remove()
       for (const node of map.querySelectorAll('[data-evidence]')) {
         const label = original.get(node)

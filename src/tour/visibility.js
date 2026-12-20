@@ -47,6 +47,12 @@ function indexCollisions() {
 
 function partition23() {
   indexCollisions();
+  // The scene root and these meshes stay in world coordinates. Moving doors
+  // and animated foliage use instance transforms and vertex displacement.
+  wscene.updateMatrix();
+  wscene.matrixAutoUpdate=false;
+  G.updateMatrix();
+  G.matrixAutoUpdate=false;
   G.updateMatrixWorld(!0);
   const tiles = function() {
     const raw = [ [ -.135, .052 ], [ -.12, .092 ], [ -.09, .106 ], [ -.059, .092 ], [ -.045, .053 ], [ .001, .025 ], [ .045, .044 ], [ .082, .072 ] ];
@@ -81,6 +87,10 @@ function partition23() {
   };
   for (let item of G.children) {
     if (!item.isMesh || !item.visible) continue;
+    if(item.isInstancedMesh||item.userData.sourceName){
+      item.updateMatrix();
+      item.matrixAutoUpdate=false;
+    }
     let g = item.geometry, k = item.userData.sourceGeo || "", s = item.isInstancedMesh ? item : g;
     s.boundingSphere || s.computeBoundingSphere();
     const b = s.boundingSphere.clone().applyMatrix4(item.matrixWorld);
@@ -88,6 +98,7 @@ function partition23() {
     const a = item.userData.street23;
     k.startsWith("icon") && k.endsWith("25") && (far = 31);
     item.userData.arch24 && (far = item.userData.detail24 ? 62 : 263);
+    if(k.startsWith("roofGuardian48")||k==="ridgeHou48")far=128;
     const large = b.radius > 72;
     if (a) if ("tile23" === k) {
       far = 100;
@@ -130,7 +141,13 @@ function partition23() {
         far = lo < .897 ? 33 : lo < 2.83 ? 66 : 241;
       }
     }
-    (!large || a || low || item.userData.rooms34) && detailSets23.push({
+    if(item.userData.range49){
+      far=item.userData.range49;
+      const name=item.userData.sourceName;
+      if(far<120 && ["iron23","post23","cotton","beam","bronze"].includes(name))far=Math.min(33,far);
+      if(item.userData.sourceGeo==="carve49_sphere"&&far<120)far=Math.min(25,far);
+    }
+    (!large || a || low || item.userData.rooms34 || item.userData.range49) && detailSets23.push({
       item: item,
       g: g,
       k: k,

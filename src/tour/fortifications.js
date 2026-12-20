@@ -45,7 +45,9 @@ const iconNames28 = [ [ "fu", "lu", "shou" ], [ "guan" ], [ "wen" ], [], [ "tudi
 
 function gate18(x, z, a, title) {
   const saved = seed;
-  seed = 408219;
+  // Keep the opening and framing common to all seven portals but do not
+  // repeat the same block-by-block repairs around every archivolt.
+  seed = 408219 + 4177 * gates18.findIndex(g => g.title === title);
   const C = Math.cos(a), S = Math.sin(a), pi = Math.PI;
   const pt = (u, y, v) => {
     wide22 && y > 7 && (v *= post22 / 1.802);
@@ -86,8 +88,9 @@ function gate18(x, z, a, title) {
     g.translate(x, 0, z);
     batchGeom(g, m);
   }
-  const arc = wallPlan.traceArch(new T.Shape);
+  const arc = wallPlan.traceArch(new T.Shape, .026);
   masonry("plinth", arc, -3, 3, .91);
+  vaultLining48(pt,gates18.findIndex(g=>g.title===title));
   const label = tablets27.find(q => q[0] === title)?.[1];
   const east = "上东门" === title, plaque = east ? "east27_stone" : "gate18_" + title;
   east ? function() {
@@ -150,7 +153,8 @@ function gate18(x, z, a, title) {
   for (const s of [ -1, 1 ]) {
     for (let i = 0; i < 31; i++) {
       const l = pi * i / 31 + .002, h = pi * (i + 1) / 31 - .002;
-      masonry(i % 3 ? "step" : "stone", new T.Shape([ pol(R, l), pol(1.828, l), pol(1.828, h), pol(R, h) ].map(t => new T.Vector2(...t))), s < 0 ? -3.12 : 2.991, s < 0 ? -2.991 : 3.12, .78 + .29 * rand());
+      const shade = rand(), depth = 3.105 + .026 * shade + (i === 15 ? .023 : 0);
+      masonry(shade < .29 ? "stone" : "step", new T.Shape([ pol(R, l), pol(1.828, l), pol(1.828, h), pol(R, h) ].map(t => new T.Vector2(...t))), s < 0 ? -depth : 2.991, s < 0 ? -2.991 : depth, .68 + .42 * shade);
       const P = t => [ 1.885 * Math.cos(t), 2 + 1.885 * Math.sin(t), s * (3.061 - .1 * (2 + 1.885 * Math.sin(t))) ];
       rod("step", P(l), P(h), .101, !0, .96);
     }
@@ -190,8 +194,12 @@ function gate18(x, z, a, title) {
     slab("masonry", 0, 7.352, 2.124 * s, 10.99, .708, .327);
     block("step", 0, 7.766, 2.124 * s, 10.99, .13, .413);
     for (let t of [ -1, 1 ]) for (let i = 0; i < 2; i++) {
-      block("masonry", t * (4.258 + .876 * i), 7.994, 2.121 * s, .632, .392, .329);
-      block("head", t * (4.258 + .876 * i), 8.207, 2.121 * s, .69, .069, .386);
+      const center=t*(4.258+.876*i);
+      if(s>0)embrasure48(pt,block,center,s,.95+.055*Math.cos(center+x));
+      else {
+        block("masonry",center,7.994,2.121*s,.632,.392,.329);
+        block("head",center,8.207,2.121*s,.69,.069,.386);
+      }
     }
     for (let k = -3; k <= 3; k++) {
       let u = 1.226 * k;
@@ -229,6 +237,7 @@ function gate18(x, z, a, title) {
         const N = flank ? lower ? 28 : 22 : lower ? 46 : 40;
         const Q = (u, f, g = 0) => flank ? P(s, 1, u, f, g) : P(s, u, 1, f, g);
         const M = lower ? 3 : 5;
+        lap48(Q,pt,N,M,lower,flank,s,gates18.findIndex(g=>g.title===title));
         for (let i = 0; i < N; i++) {
           const u = 2 * i / N - 1, v = u + 2 / N;
           for (let j = 0; j < M; j++) {
@@ -275,34 +284,7 @@ function gate18(x, z, a, title) {
   triangles("beam", under, 2.33);
   for (let [m, y, w, height, d] of [ [ "g18green", .086, 4.59, .221, .3 ], [ "g18gold", .211, 4.613, .059, .32 ], [ "g18green", .304, 4.56, .138, .281 ], [ "g18green", .409, 4.64, .084, .355 ] ]) block(m, 0, 14.012 + y, 0, w, height, d);
   for (let k = -7; k <= 7; k++) for (let f of [ -1, 1 ]) ball("g18gold", .259 * k, 14.314, .142 * f, .057, .069, .033);
-  for (const s of [ -1, 1 ]) {
-    const U = 2.122 * s, V = 14.505;
-    const green = "g18green", gold = "g18gold";
-    const P = (u, y, v = 0) => [ U + s * u, V + y, v ];
-    ball(green, ...P(0, .026), .53, .546, .373);
-    ball(gold, ...P(-.21, .014), .252, .251, .304);
-    rod(green, P(-.096, .022), P(.218, .394), .302);
-    ball(green, ...P(.213, .395), .34, .321, .333);
-    rod(green, P(.2, .414), P(.276, .676), .166);
-    rod(gold, P(.203, .412), P(.082, .617), .105);
-    ball(gold, ...P(.281, .668), .162, .125, .192);
-    const tail = [ [ -.04, -.018 ], [ -.338, -.027 ], [ -.452, .056 ], [ -.416, .175 ], [ -.34, .203 ] ];
-    for (let i = 0; i < tail.length - 1; i++) rod(green, P(...tail[i]), P(...tail[i + 1]), .1 - .012 * i);
-    for (const f of [ -1, 1 ]) {
-      ball(gold, ...P(.193, .457, .153 * f), .096, .09, .063);
-      ball("dark", ...P(.201, .462, .178 * f), .047, .054, .019);
-      rod(green, P(.198, .39, .11 * f), P(.334, .472, .22 * f), .087);
-      rod(gold, P(.102, .081, .165 * f), P(-.08, -.108, .168 * f), .072);
-      ball(green, ...P(-.116, -.125, .17 * f), .186, .099, .122);
-    }
-  }
-  const B24 = frame23(x, 0, z, a);
-  for (let i = 0; i < 4; i++) {
-    let u = .681 * (i - 1.5), y = 14.467, theta = .122 * (i - 1.5);
-    block("g18green", u, y + .026, 0, .43, .075, .357);
-    B24.put("warden24", i % 2 ? "g18green" : "g18gold", u, y, 0, 1, 1, 1, 1, 0, theta);
-    B24.put("wardenTrim24", i % 2 ? "g18gold" : "g18green", u, y, 0, 1, 1, 1, 1, 0, theta);
-  }
+  ridge48(frame23(x,0,z,a),gates18.findIndex(g=>g.title===title));
   !function(x, z, a, title) {
     const {put: P, box: B, beam: L} = frame23(x, 0, z, a);
     const i = [ "上东门", "中东门", "下东门", "正南门", "西南门", "上西门", "下西门" ].indexOf(title);
@@ -407,7 +389,10 @@ function gate18(x, z, a, title) {
       block(X + .941 * s, -7.07, .111, 1.077);
     }
     b("beam", X, 2.071, -7.529, 1.897, .119, .193);
-    for (let k = -4; k <= 4; k++) b("pine", X + .154 * k, 2.223, -7.541, .038, Math.max(.046, .551 - .024 * k * k), .041);
+    for (let k = -4; k <= 4; k++) {
+      const h=Math.sqrt(1.108**2-(.154*k)**2)-.69;
+      b("pine",X+.154*k,2.112+h*.5,-7.541,.038,h,.041);
+    }
     b("boards", X, .338, -4.151, 2.121, .517, 1.188);
     b("raw23", X, .625, -4.156, 2.178, .101, 1.211);
     b("gray24", X + .169, .694, -4.116, 1.614, .069, .971);
@@ -465,11 +450,27 @@ function barbican18() {
     const l = 3 === d ? 3.5 : 0;
     box("old", u, v, (l + 6.25) / 2, w, d, 6.25 - l);
     box("head", u, v, 6.34, w + .22, d + .22, .19);
-    for (let k = 0; k < Math.floor(Math.max(w, d) / 2.2); k++) {
-      const b = 2.2 * (k + .5) - Math.max(w, d) / 2;
-      box("old", u + (w > d ? b : 0), v + (w > d ? 0 : b), 6.74, w > d ? 1.19 : 1.88, d > w ? 1.19 : 1.88, .65);
+    const side=w<d;
+    const width=Math.max(w,d);
+    const n=Math.max(1,Math.round(width/2.3));
+    const face=side?Math.sign(u)*.991:0;
+    const Z=side?0:.995;
+    box("masonry",u+face,v+Z,6.642,side?.357:w,side?d:.357,.428);
+    box("step",u+face,v+Z,6.896,side?.403:w,side?d:.403,.089);
+    box("head",u+face,v+Z,6.071,side?.48:w,side?d:.48,.137);
+    for(let k=0;k<n;k++){
+      const at=(k+.5)*width/n-width/2;
+      const X=u+face+(side?0:at),T=v+Z+(side?at:0);
+      const span=Math.min(1.42,.695*width/n);
+      for(const sign of [-1,1]){
+        const p=sign*(span+.158)/4, len=(span-.158)/2;
+        box("old",X+(side?0:p),T+(side?p:0),7.225,side?.37:len,side?len:.37,.58);
+      }
+      box("old",X,T,7.462,side?.374:.162,side?.162:.374,.115);
+      box("head",X,T,7.564,side?.461:span+.083,side?span+.083:.461,.104);
     }
   }
+  outerGate48(g);
   const [x, z] = w18.q(g.t + 11.5, 11);
   for (let i = 0; i < 24; i++) {
     const A = i * Math.PI / 24, B = (i + 1) * Math.PI / 24;
@@ -668,6 +669,12 @@ const outer36Scene = (() => {
     const find = name => group.find(x => !x.isInstancedMesh && x.userData.sourceName === name);
     const brick = find("masonry").material;
     detail33(brick,"masonry");
+    faceWeather43(brick);
+    const portal = find("plinth")?.material;
+    if (portal) {
+      detail33(portal, "plinth");
+      faceWeather43(portal);
+    }
     for (const name of ["wall36Face","wall36Tower"]) {
       const mesh = find(name), earth = mesh.material;
       detail33(earth,"loess");
@@ -680,6 +687,89 @@ const outer36Scene = (() => {
   }
   return {split, tower, finishWall};
 })();
+
+// Run after detail33, which provides the world-space position. Use the
+// same dust field as the streets. Low, long stains follow the face of the
+// curtain even when the mesh or brick UVs split at a corner.
+function faceWeather43(mat) {
+  const hook = mat.onBeforeCompile, key = mat.customProgramCacheKey();
+  mat.customProgramCacheKey = () => key+"-rampart43";
+  mat.onBeforeCompile = function(sh,renderer) {
+    hook.call(this,sh,renderer);
+    sh.uniforms.wallDust43={value:dustField()};
+    sh.fragmentShader="uniform sampler2D wallDust43;\n"+sh.fragmentShader;
+    sh.fragmentShader = sh.fragmentShader.replace("#include <color_fragment>", `
+      #include <color_fragment>
+      float wy43 = max(0.,at33.y);
+      vec2 ws43 = vec2(at33.x+.73*at33.z, at33.z-.86*at33.x);
+      vec4 pool43 = texture2D(wallDust43,ws43*.042+vec2(.03,.027)*wy43);
+      vec4 lime43 = texture2D(wallDust43,vec2(ws43.x+ws43.y*.38,wy43)*vec2(.36,.64));
+      vec2 runoff43 = texture2D(wallDust43,vec2(ws43.y*.44+.011*lime43.a,wy43*.053)).rg;
+      float ledge43 = smoothstep(3.09,6.74,wy43+.74*pool43.g);
+      float stain43 = ledge43*smoothstep(.51,.87,runoff43.x+.21*(pool43.r-.5));
+      float tide43 = wy43-1.34*pool43.a-.32*lime43.r-.21*runoff43.y;
+      float dark43 = 1.-smoothstep(-.24,.72,tide43);
+      float salt43 = (1.-smoothstep(.025,.22,abs(tide43)))*smoothstep(.47,.8,lime43.g);
+      diffuseColor.rgb *= vec3(1.) + (pool43.r-.5)*.27 + (lime43.a-.5)*.114
+        - vec3(.33,.296,.226)*stain43 - vec3(.26,.28,.305)*dark43
+        + vec3(.31,.29,.235)*salt43;
+    `);
+  };
+}
+
+// Local timber repairs, built separately after the original batches.
+// Only the two open leaves and the paving receive additional pieces.
+function gateJoinery43(g, index) {
+  const {box:B,put:P,beam:L,pt} = frame23(g.x,0,g.z,g.a);
+  const rng = random32(821004 + 491*index);
+  const wear = .65 + rng()*.32;
+  for (const s of [-1,1]) {
+    // Timber pivots and shoes sit just inside the existing jamb clearance.
+    L("walnut",s*1.393,.058,-.23,s*1.393,2.137,-.23,.139,false,wear);
+    for (const h of [.11,.31,1.851,2.052]) {
+      L("iron23",s*1.393,h-.044,-.23,s*1.393,h+.044,-.23,.154,false,.72);
+    }
+    B("stone23",s*1.393,.057,-.23,.212,.108,.25,.81);
+    B("iron23",s*1.35,.843,-1.51,.048,.249,.177,.86);
+    P("bead","bronze",s*1.31,.862,-1.51,.093,.068,.066,.76);
+    // Hoop geometry lies in XZ at creation, turn its normal toward the roadway.
+    P("hoop","iron23",s*1.294,.789,-1.51,.178,.232,.174,.88,0,0,Math.PI/2);
+    for (const h of [.24,1.066,1.926]) {
+      for (let j=0;j<6;j++) {
+        P("bead","iron23",s*1.298,h,-.361-.234*j,.052,.044,.043,.71+.24*rng());
+      }
+    }
+    // Worn plank ends with a small scarf repair on a subset of the leaves.
+    if (rng() < .69) {
+      const at=-.514-.184*Math.floor(6*rng());
+      B("raw23",s*1.358,.519,at,.032,.443,.169,.71+.22*rng());
+      for(const h of [.36,.688]) P("bead","iron23",s*1.339,h,at,.021,.021,.023,.78);
+    }
+    for (let j=0;j<14;j++) {
+      const z=(j%2?-1:1)*(1.85+.95*rng()), d=.035+.06*rng();
+      P("pebble",j%4?"step":"old", s*(1.269+.154*rng()),.056,z,d,d*.4,d*.68,.59+.35*rng(),0,rng()*3);
+    }
+  }
+  // A shallow groove is cut in the surface of each flagstone where a wheel
+  // repeatedly crosses it. The joint gaps reveal the darker bedding below.
+  B("old",0,.001,0,2.991,.029,6.98,.58);
+  const spacing=.72+.045*rng(), n=12+index%3, dl=6.94/n;
+  for(let j=0;j<n;j++) {
+    const v = -3.47 + j*dl, offset = .33*(rng()-.5);
+    const splits = [-1.49,-.461+offset,.493+offset,1.49];
+    for(let k=0;k<3;k++) {
+      const lo=splits[k]+.005, hi=splits[k+1]-.005;
+      const rise=.061+.009*rng(), tone=.71+.187*rng();
+      patch23("step",k===1?4:18,4,(u,t)=>{
+        const x=lo+(hi-lo)*u,z=v+.006+(dl-.012)*t;
+        const edges=Math.min(1,5*u,5-5*u,4*t,4-4*t);
+        const rut=Math.exp(-((Math.abs(x+.039*Math.sin(.62*z+index))-spacing)**2)/.006);
+        const h=rise-.012*(1-edges)-.017*rut-.008*Math.max(0,Math.abs(z)-2.17);
+        return [...pt(x,h,z),x*.73+index,z*.73,tone*(.76+.24*edges-.26*rut)*(.79+.21*Math.min(1,Math.abs(z)*.43))];
+      });
+    }
+  }
+}
 
 function earth18() {
   const sv = seed;
@@ -796,7 +886,14 @@ function earth18() {
       for (let r28 of [ -1, 1 ]) box("old", u + .554 * r28, 7.888, rail22, .882, .748, .317, .965);
       box("old", u, 7.605, rail22, .23, .18, .317, .95);
       box("old", u, 8.181, rail22, .23, .159, .317, .95);
-      box("head", u, 8.291, rail22, 2.062, .091, .37);
+      // The two outer pieces shed rain beyond the stonework. Vary the joints
+      // and top levels by millimetres without changing the aperture below.
+      const joint=.115*Math.sin(E.i*2.42+j*1.37);
+      const cuts=[-1.031,-.373+joint,.358+joint,1.031];
+      for(let piece=0;piece<3;piece++) {
+        const p=cuts[piece], q=cuts[piece+1], age=Math.sin(E.start+j*7.17+piece*2.71);
+        box("head", u+(p+q)/2, 8.291+.006*age, rail22, q-p-.009, .091+.008*age, .385+.014*age, .861+.157*age);
+      }
     }
     for (let j = 0; j < number22(E, 28); j++) {
       let u = l * (j + .5) / number22(E, 28);
@@ -1119,8 +1216,8 @@ function allow18(x, z, h) {
   if (0 === h) {
     let [u, v] = w18.uv(x, z);
     u -= gates18[5].t;
-    if (u >= 9.35 && u < 60.5 && Math.abs(v - 11) < (u > 13.15 ? 1.478 : 1.15)) return !0;
-    if (v >= 4.33 && v < 18 && Math.abs(u) < 17) return u > -9.77 && u < 9.8 && v < 16.64 && v > 5.4 || Math.abs(u) < 1.2 && v <= 5.41 || u >= 9.35 && u < 25.25 && Math.abs(v - 11) < 1.2;
+    if (u >= 9.35 && u < 60.5 && Math.abs(v - 11) < (u > 13.15 ? 1.478 : 1.066)) return !0;
+    if (v >= 4.33 && v < 18 && Math.abs(u) < 17) return u > -9.77 && u < 9.8 && v < 16.64 && v > 5.4 || Math.abs(u) < 1.2 && v <= 5.41 || u >= 9.35 && u < 25.25 && Math.abs(v - 11) < 1.066;
   }
   if (h > 9) return r < 2.108 && r > 1.82;
   const stairs = nearestStair(x,z).allows(x, z, h);

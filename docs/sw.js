@@ -1,6 +1,6 @@
 // Cache a consistent shell per build. Only fetch binary assets on demand.
 const prefix = 'renyan-fort-' + self.registration.scope + '-'
-const version = 'c5b7e0b562d55442'
+const version = 'c72e21c15154419b'
 const shell = [
   'walk.html', 'walk.css', 'start.js', 'street.webp', 'seal.svg',
   'index.html', 'index.css', 'index.js', 'title.woff2',

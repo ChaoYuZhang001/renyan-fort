@@ -263,6 +263,7 @@ function buildStreetAndSky() {
       shader.fragmentShader = shader.fragmentShader.replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n    roughnessFactor=mix(.97,.54,clamp(water*(cut+.31),0.,1.));").replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n    vec2 gravelNormal23=texture2D(gritN23,rockUV23).rg*2.-1.;\n    float grade=clamp((abs(deltaX)-.805)*12.,-1.,1.)*(1.-smoothstep(.041,.219,track));\n    float dud=0.25/1024.;\n    vec2 normals24=vec2(texture2D(routes24,gridPt24+vec2(dud,0.)).r-texture2D(routes24,gridPt24-vec2(dud,0.)).r,texture2D(routes24,gridPt24+vec2(0.,dud)).r-texture2D(routes24,gridPt24-vec2(0.,dud)).r);\n    normal=normalize(normal+mat3(viewMatrix)*vec3(-normals24.x*grade*2.7*road+gravelNormal23.x*edge23*.741,0.,-normals24.y*grade*2.7*road-gravelNormal23.y*edge23*.741));\n    ");
     };
     poplar35.shade(path, T);
+    cartTracks(path);
     let o = new T.Mesh(g, path);
     o.rotation.x = -Math.PI / 2;
     o.receiveShadow = !0;

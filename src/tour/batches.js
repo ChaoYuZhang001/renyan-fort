@@ -39,7 +39,7 @@ function finish() {
     let buckets = new Map;
     for (let instance of all) {
       let M = instance[0].elements, X = M[12], Z = M[14], key = all.length < 250 ? 0 : 100 * Math.floor((X + 13) / 26) + Math.floor((Z + 13) / 26);
-      doors34.furnishing && "box" !== g ? key = 100 * Math.floor((X + 6) / 23) + Math.floor((Z + 6) / 23) : (g.endsWith("24") || g.endsWith("23") && !local23 || g.startsWith("icon") && g.endsWith("25")) && (key = 100 * Math.floor((X + 24) / 48) + Math.floor((Z + 24) / 48));
+      doors34.furnishing && "box" !== g ? key = 100 * Math.floor((X + 6) / 23) + Math.floor((Z + 6) / 23) : (g.startsWith("roofGuardian48") || g==="ridgeHou48" || g.endsWith("24") || g.endsWith("23") && !local23 || g.startsWith("icon") && g.endsWith("25")) && (key = 100 * Math.floor((X + 24) / 48) + Math.floor((Z + 24) / 48));
       !local23 || "tile23" !== g && "eave23" !== g && "rafter23" !== g && "ridge23" !== g ? local23 && all.length > 34 && (key = 10 * Math.sign(X) + (Z > 17.85 ? 1 : 0)) : key = 100 * Math.floor(X / 5.1) + Math.floor(Z / 4.5);
       buckets.has(key) || buckets.set(key, []);
       buckets.get(key).push(instance);

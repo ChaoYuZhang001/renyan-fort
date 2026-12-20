@@ -132,7 +132,10 @@ function rotate34(pair, u) {
   for (let side of [ -1, 1 ]) {
     const [x, z] = rel34(q, q.u + side * (q.pin ?? A - .145), e + (q.offset ?? -.063));
     const pivot = a.makeTranslation(x, 0, z);
-    const turn = spin.makeRotationY(side * u * Math.PI * .5);
+    // Open doors sit a few degrees off the jamb. At full closure the two
+    // leaves still meet on the centreline. The central route stays clear.
+    const rest=q.ajar?.[side>0?1:0]||0;
+    const turn = spin.makeRotationY(side * (u+(1-u)*rest) * Math.PI * .5);
     pivot.multiply(turn).multiply(turn.makeTranslation(-x, 0, -z));
     for (const rec of pair.boards) if (rec.g === side) {
       b.multiplyMatrices(pivot, rec.mat);

@@ -176,6 +176,7 @@ function facade15(s) {
 }
 
 function goods15(s) {
+  const wares = [];
   const east = s > 0, pi = Math.PI;
   const box = (m, x, y, z, w, h, d, a = 0, t = 1) => cube(m, s * x, y, z, w, h, d, s * a, 0, t);
   const bar = (m, x, y, z, X, Y, Z, w, sq = !1, t = 1) => beam(m, [ s * x, y, z ], [ s * X, Y, Z ], w, sq, t);
@@ -207,8 +208,16 @@ function goods15(s) {
       place23("pull23", "copper23", s * u, h - .214, face + .043 * dir, 1 === dir ? 0 : Math.PI, .694, .613, .57, .96);
     }
   }
-  function bottle(x, y, z, m, w, h, lid = !0) {
-    ceramic23(m, s * x, y, z, w, h, lid);
+  function bottle(x, y, z, m, w, h, wrapped = false) {
+    ceramic23(m, s * x, y, z, w, h, true);
+    // Preserve the lid instance, pre-baked lighting and random stream. The
+    // paper seal covers a recessed stopper rather than a wide wooden lid.
+    if (wrapped) {
+      const lids = groups["jarLid23 pear23"];
+      const matrix = lids[lids.length - 1][0];
+      matrix.scale(new T.Vector3(.65, .48, .65));
+      matrix.elements[13] -= h * .024;
+    }
     ao(x, y, z, 1.38 * w, 1.25 * w);
   }
   function bundle(x, y, z, w, d) {
@@ -231,7 +240,17 @@ function goods15(s) {
   box("cedar", 7.04, 2.661, 10.359, 4.39, .032, .64);
   const cloths = [ "indigo", "gingham23", "stripe", "claret", "greenPrint23", "cotton", "cloth", "stripe" ];
   function stack(x, y, z, n, w = .668, d = .402, start = 0) {
-    for (let i = 0; i < n; i++) obj("fold23", cloths[(i + start) % cloths.length], x + .044 * rand() - .02, y + .104 * i, z + .031 * rand() - .014, w * (.95 + .051 * rand()), .108, d, .098 * (rand() - .5), .77 + .31 * rand());
+    // Keep instance order and the house RNG stream intact for the baked lighting.
+    const bay = Math.round((x - 5.3835) / .827), tier = Math.round((y - .788) / .45);
+    const shelf = z < 10.5, hand = shelf ? Math.cos(bay * 8 + tier * 5) : 0;
+    const thick = shelf ? .093 + .015 * hand : .108;
+    for (let i = 0; i < n; i++) {
+      const shift = hand * (i / n - .5);
+      obj("fold23", cloths[(i + start) % cloths.length], x + .044 * rand() - .02 + .045 * shift,
+        y + (thick - .004) * i, z + .031 * rand() - .014 + .024 * shift,
+        w * (.95 + .051 * rand() - .11 * Math.abs(hand)), thick, d,
+        .098 * (rand() - .5) + .081 * shift, (.77 + .31 * rand()) * (1 - .18 * Math.max(0, hand)));
+    }
   }
   for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) {
     const x = 5.3835 + .827 * i, y = .788 + .45 * j, k = i + 5 * j;
@@ -240,8 +259,16 @@ function goods15(s) {
       for (let l = 0; l < N; l++) {
         let u = x + .73 / N * (l - (N - 1) / 2);
         let m = [ "blackpot", "clay4", "china", "cobalt" ][k % 4], w = .62 / N, h = .246 + .098 * rand() + (2 === N ? .034 : 0);
-        bottle(u, y, 10.397, m, w, h);
-        if ("china" !== m) box("brownpaint", u, y + .563 * h, 10.393 + .5 * w, .082, .097, .013, 0, 1.3); else for (let r of [ .46, .69 ]) ring("cobalt", u, y + h * r, 10.397, w * (r > .58 ? 1.018 : .994), .65);
+        const depth = 10.383 + .043 * Math.sin(2 * k + 3.7 * l);
+        u += .016 * Math.sin(1.2 * k + 5 * l);
+        const phase = k * 3 + l;
+        const shape = [ .92, .77, 1, .83, .96 ][phase % 5];
+        w *= [ .91, 1.03, .83, .96 ][phase % 4];
+        h = Math.min(.363, h * shape);
+        const wrapped = phase % 4 !== 0 && "china" !== m;
+        bottle(u, y, depth, m, w, h, wrapped);
+        if (wrapped) wares.push({x: u, y, z: depth, w, h, phase});
+        if ("china" !== m) box("brownpaint", u, y + .563 * h, depth - .004 + .5 * w, .082, .097, .013, 0, 1.3); else for (let r of [ .46, .69 ]) ring("cobalt", u, y + h * r, depth, w * (r > .58 ? 1.018 : .994), .65);
       }
     } else stack(x, y, 10.378, k % 3 == 1 ? 4 : 3, .732, .417, (i + 2 * j) % 7);
   }
@@ -275,7 +302,8 @@ function goods15(s) {
   if (east) {
     for (let i = 0; i < 5; i++) {
       let z = 10.62 + .395 * i, h = [ .349, .477, .363, .419, .303 ][i];
-      bottle(4.545, .922, z, [ "blackpot", "clay4", "china" ][i % 3], .345, h);
+      bottle(4.545, .922, z, [ "blackpot", "clay4", "china" ][i % 3], .345, h, i !== 2 && i !== 0);
+      if (i !== 2 && i !== 0) wares.push({x: 4.545, y: .922, z, w: .345, h, phase: i});
       if (2 == i) for (let a of [ .46, .68 ]) ring("cobalt", 4.545, .922 + h * a, z, .353);
     }
     for (let j = 0; j < 4; j++) for (let i = 0; i < 2 + j % 2; i++) bundle(4.548, .922 + .132 * i, 15.349 + .477 * j, .336, .395);
@@ -340,7 +368,9 @@ function goods15(s) {
       const mound = new T.PlaneGeometry(.712, .816, 25, 27), v = mound.attributes.position;
       for (let r = 0; r < v.count; r++) {
         let u = v.getX(r), w = v.getY(r);
-        v.setZ(r, .011 * rand() + Math.max(0, .166 - .356 * Math.hypot(u, w)));
+        const heap = [.174, .113, .186, .14][i] - .37 * Math.hypot(u + .051 * Math.sin(i * 8), w + .037 * Math.cos(i * 13));
+        const scoop = .049 * Math.exp(-48 * (u - .117 + .051 * i) ** 2 - 118 * (w - .127) ** 2);
+        v.setZ(r, .009 * rand() + Math.max(0, heap) - scoop);
       }
       mound.rotateX(-pi / 2);
       mound.translate(x, h - .039, z);
@@ -359,6 +389,7 @@ function goods15(s) {
     }
   } else {
     function roll(m, x, y, z, w, h) {
+      wares.push({x, y, z, w, h, phase: wares.length});
       disk(m, x, y, z, w, h);
       for (let i = 0; i < 3; i++) ring("cotton", x, y + h + .003, z, w * (.46 + .228 * i), .51);
       disk("willow", x, y + h, z, .292 * w, .023);
@@ -389,7 +420,8 @@ function goods15(s) {
       function cloth(u, v) {
         let d = v * fall, f = Math.max(0, (d - 1.012 - sweep) / H), g = Math.max(0, Math.min(.5 * Math.PI, (d - 1.012) / .054));
         let b = 1.248 * (u - .5), flutter = .028 * Math.sin(26 * u + .7 * f) + .011 * Math.sin(37 * u - 2.1 * f) + .006 * Math.cos(77 * u);
-        return [ b * (1 - .026 * f) - 6.117 + .009 * f, y - .054 * (1 - Math.cos(g)) - H * f + .086 * flutter + .015 * f * f * Math.sin(11 * u), 15.996 - Math.min(d, 1.012) - .054 * Math.sin(g) - .017 * f + flutter * f, b / .84 + .541, 1 - d / .84, .981 + .048 * Math.sin(24 * u) * f ];
+        const tuck = .031 * Math.sin(18 * u + .88 * f) * f;
+        return [ b * (1 - .034 * f) - 6.117 + .012 * f, y - .054 * (1 - Math.cos(g)) - H * f + .086 * flutter + .028 * f * f * Math.sin(11 * u), 15.996 - Math.min(d, 1.012) - .054 * Math.sin(g) - .045 * f + flutter * f + tuck, b / .84 + .541, 1 - d / .84, .936 + .145 * Math.sin(24 * u) * f ];
       }
       patch23("indigo", 55, 69, cloth);
       for (let s of [ 0, 1 ]) {
@@ -436,6 +468,205 @@ function goods15(s) {
       place23("bobbin23", "ash23", -u, y, v, 0, .124, h, .124);
       place23("weft23", [ "greenPrint23", "claret", "leg23", "cotton", "reed", "leg23" ][j], -u, y, v, 0, .126, h, .126);
     }
+  }
+  shopTraces15(s, wares);
+}
+
+// Stage the small wares separately so the numbered light-map batches, walkable
+// thresholds and deterministic furniture placements keep their original indices.
+function shopTraces15(s, wares = []) {
+  let state = s > 0 ? 15807 : 35771;
+  const sample = () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296;
+  const low = quality.name === "low";
+  const pi = Math.PI, bins = new Map();
+  function sheet(tex, color, cols, rows, point) {
+    if (!bins.has(tex)) bins.set(tex, {p: [], c: [], uv: [], faces: []});
+    const {p, c, uv, faces} = bins.get(tex), base = p.length / 3, shade = new T.Color(color);
+    for (let j = 0; j <= rows; j++) for (let i = 0; i <= cols; i++) {
+      const a = i / cols, b = j / rows;
+      const [x, y, z, light = 1, u = a, v = b] = point(a, b);
+      p.push(s * x, y, z);
+      c.push(shade.r * light, shade.g * light, shade.b * light);
+      uv.push(u, v);
+      if (i && j) {
+        const k = base + j * (cols + 1) + i;
+        faces.push(k - cols - 2, k - 1, k, k - cols - 2, k, k - cols - 1);
+      }
+    }
+  }
+
+  function seal({x, y, z, w, h, phase}) {
+    const folds = low ? 24 : 48;
+    const top = y + h * .994 + .046 * w;
+    const paper = [0xc79866, 0xad5540, 0xd6b780, 0x99533b][phase % 4];
+    // A circular paper cap pinched under the lip, flaring over the shoulder.
+    const radial = t => w * [.001, .19, .296, .308, .303, .332, .398][t];
+    sheet("linen23", paper, folds, 6, (u, v) => {
+      const a = pi * 2 * u, j = Math.round(v * 6), crease = Math.cos(a * 9 + phase) + .33 * Math.sin(15 * a);
+      const r = radial(j) * (1 + .058 * crease * Math.abs(j - 3) / 3);
+      const drop = [0, .003, .022, .091, .133, .175, .249 + .062 * Math.sin(3 * a + phase)][j];
+      return [x + r * Math.sin(a), top - w * drop, z + r * Math.cos(a),
+        (.86 + .096 * crease) * (j === 4 ? .6 : 1), .34 * u, .25 * v];
+    });
+    for (let t = 0; t < 2; t++) sheet("linen23", t ? 0x805634 : 0x926339, 24, 2, (u, v) => {
+      const a = 2 * pi * u, r = w * (.316 + .009 * Math.sin(v * pi));
+      return [x + r * Math.sin(a), top - w * (.092 + .023 * (t + v)), z + r * Math.cos(a), 1, u, v];
+    });
+    for (const side of [-1, 1]) sheet("linen23", 0x976843, 2, 7, (u, v) =>
+      [x + w * (side * .092 * v + .024 * u), top - w * (.104 + (.25 + .04 * side) * v),
+        z + w * (.31 + .148 * v + .032 * Math.sin(pi * v)), 1, u, v]);
+  }
+  function rollEdge({x, y, z, w, h, phase}) {
+    for (const k of [.25, .76]) {
+      sheet("linen23", 0xc39b61, 16, 5, (u, v) => {
+        const a = u * pi * 2, r = w * .5 + .004 + .012 * Math.sin(pi * v);
+        return [x + .026 * Math.sin(a), y + k * h + .016 * Math.cos(a) + v * .008, z + r - .01 * Math.sin(a), .85, u, v];
+      });
+    }
+    // Loose end of each bolt curls round the cylinder and comes off the core.
+    const dye = [0x6d867a, 0xc29e77, 0xa9533d, 0x415377, 0xe3c894, 0x8f7858, 0x48636d][phase % 7];
+    sheet("linen23", dye, 12, 16, (u, v) => {
+      const a = -.42 + (phase < 7 ? -1.36 : .52) + u * 1.54, free = Math.sin(Math.PI * v * 2) ** 2;
+      const r = w * (.504 + .013 * Math.cos(12 * u + v) + u * u * free * .16);
+      return [x + r * Math.sin(a), y + h * v + .006 * Math.sin(u * 6) * v, z + r * Math.cos(a),
+        .92 + .087 * Math.sin(11 * u + v), u * .33, v * 1.16];
+    });
+  }
+  for (const item of wares) (s > 0 ? seal : rollEdge)(item);
+  if (s < 0) {
+    // Unfolded remnant on the right side of the cutting table, beside the spools.
+    const remnant = (u, v) => {
+      const f = Math.max(0, (v - .25) / .75);
+      const ripple = .021 * Math.sin(14 * u + .75 * f) + .008 * Math.cos(25 * u - .44 * f);
+      return [7.684 + .613 * u + .018 * f, .991 - f * (.442 + .034 * Math.sin(8 * u)) + .002 * Math.sin(8 * u),
+        15.081 - .135 * Math.min(1, v * 4) - .022 * f - f * ripple, .88 + 5 * ripple, .82 * u, v * .76];
+    };
+    sheet("linen23", 0x964533, 32, 20, remnant);
+    for (const band of [.034, .065, .932, .951]) sheet("linen23", 0xe4c295, 1, 20, (u, v) => {
+      const p = remnant(band + .009 * u, v);
+      p[1] += .002;
+      p[2] -= .002;
+      return p;
+    });
+  }
+
+  // Pale cut marks and finger wear, concentrated on the lip rather than
+  // spread uniformly over the whole shop. The two plank seams remain dark.
+  for (const [x, z, y, width, depth] of [[6.58, 12.187, 1.03, 3.552, .832], [7.04, 10.345, .775, 4.27, .55]]) {
+    const front = z + depth / 2;
+    for (const a of [.32, .68]) sheet("oiled23", 0x3b2c23, 1, 1,
+      (u, v) => [x + (u - .5) * width, y + .0012, z + depth * (a - .5) + .003 * v]);
+    sheet("oiled23", 0xbc8957, 54, 3, (u, v) => [
+      x + width * (u - .5), y - .003 - v * (.008 + .005 * Math.cos(35 * u) + .007 * sample()), front + .0013,
+      (.5 + .47 * sample()) * (1 - v * .52), v * .033, 2 * u
+    ]);
+    for (let i = 0; i < (low ? 16 : 39); i++) {
+      const left = x - width * .47 + sample() * (width * .94 - .13), length = .024 + .148 * sample();
+      const start = front - .009 - .061 * sample(), slant = (sample() - .5) * .014;
+      sheet("oiled23", i % 3 ? 0xb6966e : 0x402d1e, 4, 1, (u, v) =>
+        [left + u * length, y + .0018, start + slant * u + v * .004 * Math.sin(pi * u), .6 + .36 * sample()]);
+    }
+  }
+  // Steel corner strap with two hand-set fasteners on the repaired drawer.
+  const repair = s > 0 ? 5.185 : 7.99;
+  for (const [x, y, w, h] of [[repair, .922, .163, .031], [repair - .066, .874, .031, .066]]) {
+    sheet("oiled23", 0x52443a, 1, 1, (u, v) => [x + w * (u - .5), y + h * (v - .5), 12.609]);
+    sheet("oiled23", 0x95816a, 8, 2, (u, v) =>
+      [x + w * .24 + .007 * v * Math.cos(2 * pi * u), y + .007 * v * Math.sin(2 * pi * u), 12.613 - .004 * v]);
+  }
+
+  if (s < 0) {
+    // The sample lengths lie on the wooden window sill and roll over its
+    // outside edge. Weave, hem and short warp ends follow the same fold.
+    function swatch(center, width, fall, base, edge, end, dye, phase) {
+      const shoulder = .039, span = end - edge, bend = shoulder * pi / 2;
+      function point(u, v, offset = 0) {
+        const length = v * (span + bend + fall);
+        const ang = Math.min(pi / 2, Math.max(0, (length - span) / shoulder));
+        const f = Math.max(0, (length - span - bend) / fall);
+        const wave = Math.sin(23 * u + phase + .76 * f) + .44 * Math.cos(39 * u - f);
+        return [
+          end - Math.min(length, span) - shoulder * Math.sin(ang) - (.017 * wave + .012) * f - offset * Math.sin(ang),
+          base - shoulder * (1 - Math.cos(ang)) - fall * f + .013 * Math.cos(11 * u + phase) * f + offset * Math.cos(ang),
+          center + (u - .5) * width + .016 * Math.sin(3 * f + phase) * f,
+          (.92 + .086 * wave) * (1 - .09 * f), width * u / .54, length / .59
+        ];
+      }
+      sheet("linen23", dye, 28, 22, point);
+      for (const a of [.019, .064, .975]) sheet("linen23", 0xe6d7af, 1, 22,
+        (u, v) => point(a + (a === .019 ? .014 : .006) * u, v, .0023));
+      sheet("linen23", 0xdbbf92, 28, 2, (u, v) => point(u, .958 + .015 * v, .0023));
+      if (!low) for (let i = 0; i < 36; i++) {
+        const len = .009 + sample() * .016;
+        sheet("linen23", i % 4 ? dye : 0xc5ab83, 1, 1, (u, v) => {
+          const p = point((i + .18 * u + .24 * v) / 36, 1);
+          p[1] -= len * v;
+          return p;
+        });
+      }
+    }
+    swatch(15.705, .628, .475, .873, 3.966, 4.327, 0x254569, .26);
+    swatch(16.435, .463, .344, .872, 3.965, 4.316, 0x9a493b, 2.14);
+    swatch(11.666, .516, .281, .872, 3.965, 4.319, 0x617662, 3.47);
+    // A length of cut cloth hangs from the customer side of the counter.
+    sheet("linen23", 0x47576e, 25, 20, (u, v) => {
+      const b = Math.min(1, v * 6.6), f = Math.max(0, (v - .1515) * 1.178);
+      const wave = Math.sin(u * 17 + f) + .46 * Math.cos(31 * u + 1.3 * f);
+      return [5.166 + .464 * u, 1.035 - f * (.332 + .014 * Math.sin(u * 8)), 12.386 + b * .239 + f * (.014 * wave + .036), .85 + .15 * wave, u * .72, v];
+    });
+  } else {
+    // Grain caught in the pan and around the old wooden measure.
+    function heap(x, y, z, r, height, color) {
+      sheet("linen23", color, 30, 7, (u, v) => {
+        const a = pi * 2 * u, k = .97 + .03 * Math.sin(4 * a);
+        return [x + r * k * v * Math.cos(a), y + height * (1 - v ** 1.53) + .004 * sample(),
+          z + r * k * v * Math.sin(a), .74 + .37 * sample(), 1.1 * v * Math.cos(a), 1.1 * v * Math.sin(a)];
+      });
+    }
+    heap(5.213, 1.344, 12.213, .14, .058, 0xe8bf6d);
+    // Open wooden trays, inside the existing sill footprint.
+    const x = 4.15, z = 15.638, y = .869;
+    for (let j = 0; j < 2; j++) {
+      const center = z + .61 * j;
+      const corners = [[-.157,-.278], [.157,-.278], [.157,.278], [-.157,.278]];
+      for (let i = 0; i < 4; i++) {
+        const [a,b] = corners[i], [c,d] = corners[(i+1)%4];
+        sheet("oiled23", 0x9a6740, 8, 2, (u, v) =>
+          [x + a + (c - a) * u, y + .125 * v, center + b + (d - b) * u, .53 + .44 * v, .104 * v, u]);
+        sheet("oiled23", 0xc09263, 8, 1, (u, v) =>
+          [x + (a + (c - a) * u) * (1 - .09 * v), y + .125, center + (b + (d - b) * u) * (1 - .058 * v)]);
+        sheet("oiled23", 0x775238, 2, 1, (u, v) =>
+          [x + (a + (c - a) * u) * .91, y + .085 + .04 * v, center + (b + (d - b) * u) * .942]);
+      }
+      const tone = j ? 0xaa6344 : 0xd8ad5e;
+      sheet("linen23", tone, 16, 22, (u, v) => [x + (u - .5) * .304, y + .099 + .07 * Math.sin(pi * u) * Math.sin(pi * v) + .008 * sample(),
+        center + .534 * (v - .5), .78 + .33 * sample(), 2 * u, 3 * v]);
+    }
+    const amount = low ? 17 : 71;
+    for (let i = 0; i < amount; i++) {
+      const onPan = i % 3 === 0, a = sample() * 2 * pi, r = Math.sqrt(sample()) * .125;
+      const u = onPan ? 5.213 + r * Math.cos(a) : 5.189 + sample() ** 2 * .529;
+      const v = onPan ? 12.213 + r * Math.sin(a) : 12.449 + .132 * sample();
+      const h = onPan ? 1.346 + .058 * (1 - (r / .14) ** 1.53) : 1.031;
+      sheet("linen23", i % 3 ? 0xe9bb68 : 0xf0daa5, 5, 2, (A, B) =>
+        [u + .005 * B * Math.sin(2*pi*A), h + .004 * (1-B), v + .003 * B * Math.cos(2*pi*A)]);
+    }
+  }
+  for (const [tex, {p, c, uv, faces}] of bins) {
+    const geom = new T.BufferGeometry();
+    geom.setAttribute("position", new T.Float32BufferAttribute(p, 3));
+    geom.setAttribute("color", new T.Float32BufferAttribute(c, 3));
+    geom.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
+    geom.setIndex(faces);
+    geom.computeVertexNormals();
+    const mat = new T.MeshStandardMaterial({
+      map: tx[tex], normalMap: tx[tex + "N"] || null, normalScale: new T.Vector2(.45, .45),
+      roughness: tex === "linen23" ? .94 : .68, vertexColors: true, side: T.DoubleSide
+    });
+    const mesh = new T.Mesh(geom, mat);
+    mesh.castShadow = mesh.receiveShadow = true;
+    mesh.userData.sourceName = "shopTraces15";
+    wscene.add(mesh);
   }
 }
 

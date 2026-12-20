@@ -48,7 +48,14 @@ const routesPublic = {
   "#home": 117,
   "#street": 113,
   "#city": 113,
+  "#silou": 113,
+  "#crossroads": 117,
+  "#grain": 30,
+  "#cloth": 35,
+  "#east-yard": 16,
+  "#west-yard": 21,
   "#bell": 76,
+  "#pen": 57,
   "#square": 51,
   "#shops": 30,
   "#view": 114,
@@ -88,7 +95,7 @@ function gotoPublic() {
     sunAt(px, pz);
     dirty = !0;
   }
-  "#view" !== h && "#street" !== h || daylight(2);
+  if (["#view","#street","#silou","#crossroads","#grain","#cloth","#east-yard","#west-yard"].includes(h)) daylight(2);
   "#plan" === h && plan18();
   "#journey" === h && openPane("jump");
   "#doors" !== h && "#door-map" !== h || openFinder34(!0);

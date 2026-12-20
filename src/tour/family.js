@@ -105,6 +105,103 @@ function homes() {
   wscene.add(indoorLight, hearthGlow);
 }
 
+// In the two walkable demonstration homes the working surfaces are built out
+// over the existing window plinths, leaving the central thresholds clear.
+function dressTradeCourts() {
+  const first = G.children.length;
+  const {box: B, put: P, beam: L} = frame23(0, 0, 0);
+  function contact(x, y, z, w, d) {
+    P("ellipse", "soilShadow", x, y + .003, z, w, d, 1, .82, -Math.PI / 2);
+  }
+  for (let s of [1,-1]) {
+    const east = s > 0, timber = east ? "raw23" : "darkred23";
+    const x = 7.59 * s;
+    // Places for storing drying or measuring tools, fixed against the sill.
+    const y = east ? .651 : .815;
+    for (let k of [-1,1]) {
+      const u = x + 1.289*k;
+      B("post23", u, (y + .084) / 2, 23.526, .075, y - .084, .075, .8);
+      B(timber, u, y - .098, 23.39, .086, .107, .519, .938);
+      L(timber, u, y - .116, 23.472, u, y - .36, 23.192, .062);
+      contact(u, .084, 23.526, .341, .348);
+    }
+    for (let i = 0; i < 3; i++) B(timber, x, y - .028, 23.229 + i*.169, 3.036 - i*.011, .056, .163, .92 + i*.078);
+    B("post23", x, y - .097, 23.523, 2.58, .079, .041, .81);
+    contact(x, .084, 23.466, 4.15, 1.414);
+    for (const u of [5.341,10,14.5,19.154]) {
+      contact(u*s, .084, 23.274, .794, .498);
+      // Splice and iron bands at the wet foot of the original posts.
+      if (east && u <= 10) {
+        B("raw23", u*s, .674, 23.235, .163, .559, .029, .91);
+        for (const h of [.496,.883]) B("iron23", u*s, h, 23.137, .21, .028, .242, .836);
+      }
+    }
+    if (east) {
+      for (const [u,height,r] of [[6.514,.847,.103],[7.065,.621,-.174]]) {
+        for (const k of ["bag23","cord23"]) P(k, k === "bag23" ? "grainHemp23" : "string23", u, y, 23.384, .522, height, .438, .91, 0, r);
+        contact(u, y, 23.384, .783, .571);
+      }
+      measure24(7.648, y, 23.393, -.12, .936);
+      const sieve = 8.525;
+      P("bar", "reed", sieve, y + .023, 23.39, .471, .041, .455);
+      for (let i = 0; i < 4; i++) P("hoop", "twine24", sieve, y + .014 + .018*i, 23.39, .49 + .013*i, .364, .47 + .012*i);
+      P("bead","goods15heap0",sieve,y+.042,23.39,.435,.082,.406);
+      P("grainSpoon23","ash23",sieve+.062,y+.091,23.36,.586,.669,.56,1,-.13,.92);
+      for (let i = 0; i < 37; i++) {
+        const u = sieve - .44 + .178 * Math.sin(i * 7.08), v = 23.509 + .053 * Math.cos(i * 117.7);
+        P("pebble","cream24",u,y+.005,v,.012,.009,.007,.85 + .11*Math.cos(i),0,i*.652);
+      }
+      // Bound reed blind, rolled higher over the work table.
+      for (const [u, drop] of [[6.439,.432],[8.792,.773]]) {
+        L("post23",u-1.124,2.968,23.349,u+1.124,2.968,23.349,.048,false);
+        for (let j=0;j<Math.round(drop/.025);j++)
+          B("twine24",u,2.94-j*.025,23.34+.002*Math.cos(j),2.129+.009*Math.sin(j),.024,.018,.813+.175*Math.cos(j*3.45));
+        for (let k of [-.853,0,.853]) L("string23",u+k,2.979,23.356,u+k,2.91-drop,23.356,.011,false);
+        L("ash23",u-1.083,2.946-drop,23.341,u+1.083,2.946-drop,23.341,.069,false);
+      }
+      L("post23",6.01,2.96,23.359,8.91,2.96,23.359,.078,false);
+      for (let k of [5.531,7.58,9.69]) L("post23", k, 2.971,23.143,k,2.971,23.387,.078);
+    } else {
+      // Cloth wound around poles and a free end with a rolled hem over the shelf.
+      for (let j=0;j<3;j++) {
+        const u = x - .634 + .018*j, yy = y + .126*(j+1) - .046;
+        L("ash23",u-.681,yy,23.387,u+.681,yy,23.387,.046,false);
+        L(["indigo","greenPrint23","claret"][j],u-.581,yy,23.387,u+.581,yy,23.387,.137,false);
+        for (let k of [-1,1]) L("twine24",u+.314*k,yy,23.387,u+.314*k+.016,yy,23.387,.143,false);
+      }
+      const drape = (a,b) => {
+        const r = a*12 + b*.884;
+        const free = Math.max(0,b-.38);
+        return [x+.604+.946*(a-.5), y+.013 + .004*Math.cos(r*2) - free*.799 + .028*free*Math.sin(2*r),
+          23.266 + .95*Math.min(.38,b) + free*(.042*Math.cos(2*r)+.029*Math.sin(3*r)),a,b,.931+.096*Math.cos(2*r)];
+      };
+      patch23("indigo",36,50,drape);
+      for (let b of [.921,.954]) patch23("cotton",36,1,(u,v)=>{
+        const p=drape(u,b+.011*v);
+        p[2]+=.003;
+        return p;
+      },.77);
+      for(let i=0;i<3;i++) {
+        const u=x+.365+i*.213;
+        P("bobbin23","ash23",u,y+.024,23.386,.116,.185,.116);
+        P("bar",["cotton","claret","indigo"][i],u,y+.116,23.386,.089,.119,.089);
+      }
+      for (const u of [-7.574,-16.898]) {
+        L("shellac23",u-2.252,2.992,23.36,u+2.252,2.992,23.36,.066,false);
+        for (const k of [-1,1]) {
+          L("shellac23",u+1.978*k,2.99,23.147,u+1.978*k,2.99,23.396,.059);
+          hangingTextile23(k===1 ? "indigo" : "greenPrint23", u+1.74*k,2.992,23.36,.577,1.82+.064*k,k+2,1.27,true,1);
+        }
+      }
+    }
+  }
+  finish();
+  for (const item of G.children.slice(first)) {
+    item.userData.arch24 = true;
+    item.userData.detail24 = true;
+  }
+}
+
 function family(s) {
   const east = s > 0;
   const box = (m, x, y, z, w, h, d, a = 0, t = 1) => cube(m, x * s, y, z, w, h, d, a * s, 0, t);
@@ -203,8 +300,11 @@ function family(s) {
       box("cedar", x, mid + k * h * .5, z, w + .19, .112, .185);
     }
     const n = Math.round(w / (s < 0 ? .142 : .174)), q = Math.round(h / (s < 0 ? .249 : .179));
-    for (let j = 1; j < n; j++) box(j % 4 == 0 ? "walnut" : "cedar", x + (j / n - .5) * w, mid, z, j % 4 == 0 ? .059 : .026, h, .054);
-    for (let j = 1; j < q; j++) box("cedar", x, low + h * j / q, z, w, 2 === j || j === q - 2 ? .046 : .027, .051);
+    for (let j = 1; j < n; j++) {
+      const repair = Math.sin(j*7.81 + x*15.43 + s*3);
+      box(j % 4 == 0 ? "walnut" : "cedar", x + (j/n-.5)*w+.007*repair, mid, z, j%4==0?.059:.026+.003*repair,h,.054,0,repair>.93?1.36:.886+.096*repair);
+    }
+    for (let j = 1; j < q; j++) box("cedar", x, low+h*j/q+.004*Math.cos(x+7*j),z,w,2===j||j===q-2?.046:.027,.051,0,.84+.22*Math.sin(j+x));
     if (w > 1.2 && h > .6) for (let j = 0; j < n - 1; j += 2) {
       const U = x + w * ((j + 1) / n - .5), D = w / n * .787, B = low + 1.01 * h / q;
       if (s > 0) for (let k of [ -1, 1 ]) for (let t of [ -1, 1 ]) rod("walnut", U + k * D, B, z + .037, U, B + t * D, z + .037, .021, !0); else for (let k of [ -1, 1 ]) {

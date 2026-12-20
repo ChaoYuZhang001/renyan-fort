@@ -256,7 +256,7 @@ function crossBase14() {
     m.lineTo(edge34, 3.89);
     m.lineTo(-w, 3.89);
     m.closePath();
-    carve(m, 2.2, tail, "plinth", 4.22, 1.04);
+    carve(m, 2.2, tail, "plinth", 2.06, .90);
     const sector = (a, b, r, R1) => new T.Shape([ [ a, r ], [ a, R1 ], [ b, R1 ], [ b, r ] ].map(([v, t]) => new T.Vector2(t * Math.cos(v), h + t * Math.sin(v))));
     for (const outside of [ !1, !0 ]) {
       const z = outside ? tail : 2.2, f = outside ? 1 : -1;
